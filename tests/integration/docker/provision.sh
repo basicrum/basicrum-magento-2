@@ -11,10 +11,12 @@ if [ -f app/etc/env.php ]; then
 fi
 
 composer create-project --repository-url=https://mirror.mage-os.org/ \
-    --no-install --no-interaction magento/project-community-edition . 2.4.8-p5
-composer config repositories.magento composer https://mirror.mage-os.org/
-composer config --unset repositories.0
+    --no-install --no-interaction magento/project-community-edition . 2.4.9
+# The 2.4.9 project already lists the Mage-OS mirror. Prefer the image's
+# product metapackage for the patched Predis requirement.
+composer config repositories.magento-product path /opt/magento-product
 composer install --no-dev --prefer-dist --no-interaction
+composer audit --locked --abandoned=report
 
 php bin/magento setup:install --base-url="$MAGENTO_STOREFRONT_URL" \
     --base-url-secure="$MAGENTO_STOREFRONT_URL" --use-secure=1 --use-secure-admin=1 \

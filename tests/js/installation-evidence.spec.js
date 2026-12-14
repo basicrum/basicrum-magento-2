@@ -19,7 +19,7 @@ test("installation challenge binds URL and web PHP to the local root and is alwa
         return {
           status: () => condition === "redirect" ? 302 : 200,
           json: async () => ({ nonce: condition === "wrong-root" ? "stale" : nonce,
-            php: condition === "wrong-php" ? "8.5.1" : "8.3.31" })
+            php: condition === "wrong-php" ? "8.3.31" : "8.5.6" })
         };
       } };
       const check = verifyInstallation(request, root, ["https://store.test/"]);
