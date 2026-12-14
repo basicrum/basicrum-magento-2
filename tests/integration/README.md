@@ -1,19 +1,30 @@
 # Disposable Magento integration check
 
-The baseline is pinned in `baseline.env`: Magento Open Source 2.4.8-p5 on PHP
-8.3, Composer 2.10, MariaDB 11.4, and OpenSearch 3.4. The web server is nginx
-1.30. These versions follow [Adobe's system requirements](https://experienceleague.adobe.com/en/docs/commerce-operations/installation-guide/system-requirements).
-This is a baseline, not a claim that every patch or platform combination has
-been verified. Magento 2.4.7-p10 requires Flysystem 2, which cannot resolve past
-[GHSA-cxf4-7mrp-vvpr](https://github.com/thephpleague/flysystem/security/advisories/GHSA-cxf4-7mrp-vvpr).
-The 2.4.8 line permits the patched Flysystem 3 versions; Composer's security
-blocking remains enabled without advisory exceptions.
+The [pinned baseline](baseline.env) uses Magento Open Source 2.4.9, PHP 8.5,
+Composer 2.10, MariaDB 12.3, OpenSearch 3.4 and nginx 1.30. These versions
+follow [Adobe's system requirements](https://experienceleague.adobe.com/en/docs/commerce-operations/installation-guide/system-requirements).
+
+Magento 2.4.8-p5 requires `web-token/jwt-framework` 3.4, which has no fix for
+[GHSA-9wrh-rc32-f9pr](https://github.com/web-token/jwt-framework/security/advisories/GHSA-9wrh-rc32-f9pr).
+[Magento 2.4.9](https://github.com/magento/magento2/blob/2.4.9/composer.json)
+allows patched 4.x releases but still requires [Predis 2.x](https://github.com/predis/predis/security/advisories/GHSA-8hxw-46gv-qcm9).
+
+For this disposable store only, the [Dockerfile](docker/Dockerfile) verifies
+the SHA-256 of the 2.4.9 product metapackage and changes its Predis constraint
+to [`^3.8.1`](https://github.com/predis/predis/security/advisories/GHSA-wv76-v8xg-gx83).
+The store uses the default file cache and sessions. This test does not cover
+Redis or Valkey. Remove the local metapackage and its Composer repository
+when a stable Magento release accepts patched versions of both dependencies.
+
+Composer blocks known security advisories during resolution. Provisioning
+also audits the generated lock file before Magento setup. Security advisories
+fail the build, while abandoned packages are reported separately.
 
 ## Magento-version/image-pinned local/CI stack
 
 `sh tests/integration/docker/start.sh` creates the dedicated Compose project
-`basicrum-release-baseline-248` using pinned image digests and the anonymous Mage-OS
-mirror. It provisions exactly 2.4.8-p5, installs the pinned Playwright runner,
+`basicrum-release-baseline-249` using pinned image digests and the anonymous Mage-OS
+mirror. It provisions exactly 2.4.9, installs the pinned Playwright runner,
 and leaves existing Magento stacks alone. Docker, Compose, OpenSSL and several
 GB of disk/RAM are required. Provisioning refuses to overwrite an installed
 application; reuse it with the commands below, not `start.sh` again.
@@ -21,10 +32,10 @@ The full Magento Composer dependency closure is **not** locked in this repositor
 Fresh provisioning resolves transitive dependencies from the mirror; upstream
 releases/advisories can change that resolution or make installation fail. Image
 digests and the Magento version pin do not promise bit-for-bit reproducibility.
-The new Compose project name also gives this baseline fresh application/database
-volumes. Existing `basicrum-release-baseline` volumes from 2.4.7 are retained and
-never opened by the new MariaDB image; stop any old baseline containers before
-using the shared localhost port.
+The new Compose project uses fresh application and database volumes. It leaves
+the 2.4.7 and 2.4.8 projects (`basicrum-release-baseline` and
+`basicrum-release-baseline-248`) untouched. Stop any old baseline containers
+before using the shared localhost port.
 
 The test browser runs inside the PHP container at `https://web:8443/`; the host
 binding is loopback-only port **9443**, never 443 or the existing local shop's

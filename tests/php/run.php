@@ -40,18 +40,18 @@ $tests = [];
 $tests['release baseline rejects wrong or missing platform versions'] = function () use ($root): void {
     $expected = parse_ini_file($root . '/tests/integration/baseline.env', false, INI_SCANNER_RAW);
     $matching = [
-        'MAGENTO_VERSION' => '2.4.8-p5',
-        'PHP_VERSION' => '8.3.30',
+        'MAGENTO_VERSION' => '2.4.9',
+        'PHP_VERSION' => '8.5.6',
         'COMPOSER_VERSION' => '2.10.0',
-        'MARIADB_VERSION' => '11.4.10-MariaDB',
+        'MARIADB_VERSION' => '12.3.4-MariaDB',
         'OPENSEARCH_VERSION' => '3.4.0',
     ];
     basicrum_assert_same([], basicrum_baseline_errors($expected, $matching), 'declared platform passes');
     foreach ([
-        'MAGENTO_VERSION' => '2.4.9',
-        'PHP_VERSION' => '8.5.6',
+        'MAGENTO_VERSION' => '2.4.8-p5',
+        'PHP_VERSION' => '8.3.31',
         'COMPOSER_VERSION' => '2.1.0',
-        'MARIADB_VERSION' => '10.11.14-MariaDB',
+        'MARIADB_VERSION' => '11.4.10-MariaDB',
         'OPENSEARCH_VERSION' => '3.40.0',
     ] as $key => $version) {
         $wrong = array_replace($matching, [$key => $version]);
