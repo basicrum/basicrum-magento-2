@@ -9,6 +9,8 @@
   "scripts": {
     "build:loaders": "node tests/js/build-loaders.js",
     "check:minified": "node tests/js/check-minified.js",
+    "sync:consent-loader": "node tests/js/sync-consent-loader.js --write",
+    "check:consent-loader": "node tests/js/sync-consent-loader.js --check",
     "test:browser": "playwright test",
     "test": "npm run check:minified && npm run test:browser"
   },

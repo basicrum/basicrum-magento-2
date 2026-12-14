@@ -201,6 +201,7 @@ for (const consentLoader of [
       const gate = await prepareRealPage(page);
       await page.addScriptTag({ path: loaderPath(consentLoader) });
       await page.evaluate(() => window.OPT_OUT_BASICRUM_LOADER_WRAPPER());
+      expect(await page.evaluate(() => window.basicRumConsentWithdrawn)).toBeUndefined();
       expect(gate.boomerangRequests()).toBe(0);
       expect(gate.beaconRequests()).toBe(0);
 
@@ -216,6 +217,7 @@ for (const consentLoader of [
       await page.evaluate(() => window.OPT_IN_BASICRUM_LOADER_WRAPPER());
       await gate.downloadStarted;
       await page.evaluate(() => window.OPT_OUT_BASICRUM_LOADER_WRAPPER());
+      expect(await page.evaluate(() => window.basicRumConsentWithdrawn)).toBe(true);
       gate.releaseDownload();
       await waitForRealBoomerang(page);
       await page.waitForTimeout(1000);
