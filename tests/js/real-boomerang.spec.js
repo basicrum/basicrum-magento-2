@@ -6,6 +6,8 @@ const root = path.resolve(__dirname, "../..");
 const shopUrl = "https://shop.example.test/";
 const boomerangFile = "boomerang-1.850.60.cutting-edge.basicrum.2.min.js";
 const boomerangUrl = `https://shop.test/static/version123/Basicrum_Analytics/js/boomr/${boomerangFile}`;
+const standardLoaders = ["boomerang-loader-v16.js", "boomerang-loader-v16.min.js"];
+const consentLoaders = ["consent-boomerang-loader-v1-16.js", "consent-boomerang-loader-v1-16.min.js"];
 const beaconUrl = "https://collector.example.test/beacon";
 const siteId = "550e8400-e29b-41d4-a716-446655440000";
 const realBoomerang = fs.readFileSync(
@@ -113,7 +115,35 @@ async function waitForRenderedTimer(page) {
   }).toBe(true);
 }
 
-for (const standardLoader of ["boomerang-loader-v15.js", "boomerang-loader-v15.min.js"]) {
+for (const loader of [...standardLoaders, ...consentLoaders]) {
+  test(`a slow preload falls back to one body iframe after the configured timeout: ${loader}`, async ({ page }) => {
+    await pauseWaitClock(page);
+    const gate = await prepareRealPage(page, { holdDownload: true });
+    await page.evaluate(() => { window.BOOMR_loader_timeout = 50; });
+    await page.addScriptTag({ path: loaderPath(loader) });
+    if (consentLoaders.includes(loader)) {
+      await page.evaluate(() => window.OPT_IN_BASICRUM_LOADER_WRAPPER());
+    }
+    await gate.downloadStarted;
+    await expect(page.locator('head > link[rel="preload"]')).toHaveCount(1);
+    await page.clock.runFor(49);
+    await expect(page.locator("iframe")).toHaveCount(0);
+    await page.clock.runFor(1);
+    await expect(page.locator("body > iframe#boomr-if")).toHaveCount(1);
+
+    gate.releaseDownload();
+    await page.clock.resume();
+    await waitForRealBoomerang(page);
+    await expect.poll(() => gate.beaconRequests()).toBe(1);
+    const parameters = requestParameters(gate.beaconRequestData()[0]);
+    expect(parameters.get("sv")).toBe("16");
+    expect(parameters.get("sm")).toBe("if");
+    expect(parameters.get("brum_site_id")).toBe(siteId);
+    await expect(page.locator("#boomr-scr-as")).toHaveCount(0);
+  });
+}
+
+for (const standardLoader of standardLoaders) {
   test(`real Boomerang redacts URLs and emits Magento identity: ${standardLoader}`, async ({ page }) => {
     const secret = "BASICRUM_PRIVATE_QUERY_VALUE_7c0f1e";
     const referrerUrl = `${shopUrl}previous?source=${secret}`;
@@ -133,6 +163,8 @@ for (const standardLoader of ["boomerang-loader-v15.js", "boomerang-loader-v15.m
     const request = gate.beaconRequestData()[0];
     const parameters = requestParameters(request);
     expect(parameters.get("v")).toBe("1.850.60+basicrum.2");
+    expect(parameters.get("sv")).toBe("16");
+    expect(parameters.get("sm")).toBe("p");
     expect(await page.evaluate(() => Object.hasOwn(window, "basicRumInitConfig"))).toBe(false);
     expect(parameters.get("u")).toBe(`${shopUrl}?qs-redacted`);
     expect(parameters.get("p_type")).toBe("Product");
@@ -144,10 +176,7 @@ for (const standardLoader of ["boomerang-loader-v15.js", "boomerang-loader-v15.m
   });
 }
 
-for (const consentLoader of [
-  "consent-boomerang-loader-v1-15.js",
-  "consent-boomerang-loader-v1-15.min.js"
-]) {
+for (const consentLoader of consentLoaders) {
   test.describe(`real Boomerang consent lifecycle: ${consentLoader}`, () => {
     test("the rendered wait plugin delays the beacon, then completes", async ({ page }) => {
       await pauseWaitClock(page);

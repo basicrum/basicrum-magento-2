@@ -3,33 +3,33 @@
   // Consent wrapper opt-in callback: execute the standard Boomerang loader.
   mainWin.OPT_IN_BASICRUM_LOADER_WRAPPER = function() {
     // Keep the block between these markers byte-for-byte identical to
-    // boomerang-loader-v15.js. The browser tests enforce this contract.
+    // boomerang-loader-v16.js. The browser tests enforce this contract.
     /* BEGIN BASICRUM STANDARD LOADER */
 (function() {
-    // Boomerang Loader Snippet version 15
+    // Boomerang Loader Snippet version 16
     if (window.BOOMR && (window.BOOMR.version || window.BOOMR.snippetExecuted)) {
         return;
     }
 
     window.BOOMR = window.BOOMR || {};
 
-    // Ensure url is an own property (protect against prototype pollution)
+    // Basicrum supplies the URL. Reject missing, empty or inherited values.
     if (!Object.prototype.hasOwnProperty.call(window.BOOMR, "url") || !window.BOOMR.url) {
         return;
     }
 
     window.BOOMR.snippetStart = new Date().getTime();
     window.BOOMR.snippetExecuted = true;
-    window.BOOMR.snippetVersion = 15;
+    window.BOOMR.snippetVersion = 16;
 
     // document.currentScript is supported in all browsers other than IE
     var where = document.currentScript || document.getElementsByTagName("script")[0],
-    // Parent element of the script we inject
-    parentNode = where.parentNode,
-    // Whether or not Preload method has worked
-    promoted = false,
-    // How long to wait for Preload to work before falling back to iframe method
-    LOADER_TIMEOUT = 3000;
+        // Parent element of the script we inject
+        parentNode = where.parentNode,
+        // Whether or not Preload method has worked
+        promoted = false,
+        // How long to wait for Preload to work before falling back to iframe method
+        LOADER_TIMEOUT = window.BOOMR_loader_timeout || 3000;
 
     // Tells the browser to execute the Preloaded script by adding it to the DOM
     function promote() {
@@ -57,22 +57,22 @@
         promoted = true;
 
         var dom,
-        doc = document,
-        bootstrap, iframe, iframeStyle,
-        win = window;
+            doc = document,
+            bootstrap, iframe, iframeStyle,
+            win = window;
 
         window.BOOMR.snippetMethod = wasFallback ? "if" : "i";
 
         // Adds Boomerang within the iframe
         bootstrap = function(parent, scriptId) {
-        var script = doc.createElement("script");
+            var script = doc.createElement("script");
 
-        script.id = scriptId || "boomr-if-as";
-        script.src = window.BOOMR.url;
+            script.id = scriptId || "boomr-if-as";
+            script.src = window.BOOMR.url;
 
-        BOOMR_lstart = new Date().getTime();
+            BOOMR_lstart = new Date().getTime();
 
-        parent = parent || doc.body;
+            parent = parent || doc.body;
             parent.appendChild(script);
         };
 
@@ -101,6 +101,9 @@
         // Ensure we're not loaded lazily
         iframe.loading = "eager";
 
+        // Add an ID to be clear
+        iframe.id = "boomr-if";
+
         // Hide the iframe
         iframeStyle = (iframe.frameElement || iframe).style;
         iframeStyle.width = 0;
@@ -108,8 +111,9 @@
         iframeStyle.border = 0;
         iframeStyle.display = "none";
 
-        // Append to the end of the current block
-        parentNode.appendChild(iframe);
+        // Append to the end of the current block, preferring the document body to avoid potential SEO
+        // issues with adding an IFRAME to the head.
+        (doc.body || parentNode).appendChild(iframe);
 
         // Try to get the iframe's document object
         try {
@@ -153,15 +157,15 @@
     var link = document.createElement("link");
 
     if (link.relList &&
-    typeof link.relList.supports === "function" &&
-    link.relList.supports("preload") &&
-    ("as" in link)) {
+        typeof link.relList.supports === "function" &&
+        link.relList.supports("preload") &&
+        ("as" in link)) {
         window.BOOMR.snippetMethod = "p";
 
         // Set attributes to trigger a Preload
         link.href = window.BOOMR.url;
-        link.rel  = "preload";
-        link.as   = "script";
+        link.rel = "preload";
+        link.as = "script";
 
         // Add our script tag if successful, fallback to iframe if not
         link.addEventListener("load", promote);
@@ -171,10 +175,10 @@
 
         // Have a fallback in case Preload does nothing or is slow
         setTimeout(function() {
-        if (!promoted) {
-        iframeLoader(true);
-    }
-    }, LOADER_TIMEOUT);
+            if (!promoted) {
+                iframeLoader(true);
+            }
+        }, LOADER_TIMEOUT);
 
         // Note the timestamp we started trying to Preload
         BOOMR_lstart = new Date().getTime();

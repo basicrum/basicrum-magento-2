@@ -9,6 +9,9 @@ Notable changes to Basicrum Analytics are recorded here.
 - Upgrade Boomerang to [1.850.60+basicrum.2](https://github.com/basicrum/boomerang/releases/tag/1.850.60%2Bbasicrum.2).
   This improves cookie domain detection and INP processing times, applies cookie
   settings from the first write, and keeps the initializer configuration local.
+- Update the immediate and consent loaders to Boomerang snippet v16. The snippet
+  supports a configurable preload timeout and identifies the fallback iframe
+  as `boomr-if`.
 
 ## [0.1.2] - 2026-11-12
 

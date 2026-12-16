@@ -21,8 +21,8 @@ if ($config === null) {
 $jsonFlags = JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES;
 $boomerangUrl = $block->getViewFileUrl('Basicrum_Analytics::js/boomr/' . $viewModel->getBoomerangFilename());
 $loaderName = $config['consent_enabled']
-    ? 'consent-boomerang-loader-v1-15.min.js'
-    : 'boomerang-loader-v15.min.js';
+    ? 'consent-boomerang-loader-v1-16.min.js'
+    : 'boomerang-loader-v16.min.js';
 $loaderUrl = $block->getViewFileUrl('Basicrum_Analytics::js/loaders/' . $loaderName);
 
 $boomerangVars = [

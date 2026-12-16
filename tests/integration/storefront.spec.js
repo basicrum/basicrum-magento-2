@@ -10,6 +10,7 @@ const storefrontUrl = process.env.MAGENTO_STOREFRONT_URL;
 function expectHomeBeacon(beacon) {
   const parameters = requestParameters(beacon);
   expect(parameters.get("v")).toBe("1.850.60+basicrum.2");
+  expect(parameters.get("sv")).toBe("16");
   expect(parameters.get("p_type")).toBe("Home");
   expect(parameters.get("p_gen")).toBe("mage2");
   expect(parameters.get("brum_site_id")).toBe(siteId);
@@ -53,7 +54,7 @@ test("rendered Magento storefront stays silent until allow and sends the expecte
   expect(boomerangRequests).toBe(0);
   expect(beacons).toHaveLength(0);
   expect((await context.cookies(url.toString())).some((cookie) => ["RT", "BA"].includes(cookie.name))).toBe(false);
-  expect(await page.locator('script[src*="consent-boomerang-loader-v1-15.min.js"]').count()).toBe(1);
+  expect(await page.locator('script[src*="consent-boomerang-loader-v1-16.min.js"]').count()).toBe(1);
 
   // Warm the cookie/vary context established by the first anonymous visit.
   // Routing disables browser HTTP caching; the final navigation below must hit server FPC.
@@ -71,7 +72,7 @@ test("rendered Magento storefront stays silent until allow and sends the expecte
 
   expectHomeBeacon(beacons[0]);
   expect(await assetEvidence()).toEqual(expect.arrayContaining([
-    "js/loaders/consent-boomerang-loader-v1-15.min.js",
+    "js/loaders/consent-boomerang-loader-v1-16.min.js",
     "js/boomr/boomerang-1.850.60.cutting-edge.basicrum.2.min.js"
   ]));
 
@@ -86,7 +87,7 @@ test("rendered Magento storefront stays silent until allow and sends the expecte
   expect(beacons).toHaveLength(beaconsBeforeReload);
   expect(boomerangRequests).toBe(1);
   expect((await context.cookies(url.toString())).some((cookie) => ["RT", "BA"].includes(cookie.name))).toBe(false);
-  expect(await page.locator('script[src*="consent-boomerang-loader-v1-15.min.js"]').count()).toBe(1);
+  expect(await page.locator('script[src*="consent-boomerang-loader-v1-16.min.js"]').count()).toBe(1);
 
   await page.evaluate(() => window.OPT_IN_BASICRUM_LOADER_WRAPPER());
   await expect.poll(() => beacons.length, { timeout: 15000 }).toBeGreaterThan(beaconsBeforeReload);

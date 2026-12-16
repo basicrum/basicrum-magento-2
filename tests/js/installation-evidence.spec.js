@@ -38,7 +38,7 @@ test("installation challenge binds URL and web PHP to the local root and is alwa
 });
 
 test("served asset evidence rejects stale bytes, unexpected scripts and error responses", async () => {
-  const asset = "js/loaders/consent-boomerang-loader-v1-15.min.js";
+  const asset = "js/loaders/consent-boomerang-loader-v1-16.min.js";
   const bytes = await readFile(join(__dirname, "../../view/frontend/web", asset));
   const response = (body, status = 200, name = asset) => ({
     url: () => `https://store.test/static/version123/frontend/Magento/luma/en_US/Basicrum_Analytics/${name}`,

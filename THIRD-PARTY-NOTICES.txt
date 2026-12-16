@@ -22,13 +22,14 @@ The Boomerang copyright notice and BSD license remain applicable to this file.
 ## Boomerang Loader Snippet
 
 - Project: Akamai Boomerang (https://github.com/akamai/boomerang)
-- Bundled and adapted files: `view/frontend/web/js/loaders/boomerang-loader-v15.js`,
+- Bundled and adapted files: `view/frontend/web/js/loaders/boomerang-loader-v16.js`,
   its minified build, and the standard loader block inside the consent wrapper
 - License: BSD License
 - License text: `view/frontend/web/js/boomr/LICENSE.txt`
-- Provenance: Boomerang Loader Snippet version 15, taken from the reviewed
-  Basicrum WordPress implementation at commit
-  `64f19d9e5a9fbe580c12c19796e86e3ad0dd17ff`
+- Source: Boomerang Loader Snippet version 16 from
+  https://github.com/basicrum/boomerang/blob/f78e5acd55621a605d59a480d849add4dac7bd9b/snippets/loader-snippet.js
+- Basicrum omits the upstream test code and requires a nonempty URL supplied
+  directly on `window.BOOMR` by the platform.
 
 The consent wrapper adds Basicrum lifecycle, withdrawal, wait cancellation,
 and measurement-cookie cleanup around the loader. Those adaptations do not change

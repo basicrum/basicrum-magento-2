@@ -11,8 +11,8 @@ function sha256(contents) {
 }
 
 for (const loader of [
-  "boomerang-loader-v15",
-  "consent-boomerang-loader-v1-15"
+  "boomerang-loader-v16",
+  "consent-boomerang-loader-v1-16"
 ]) {
   const source = fs.readFileSync(
     path.join(root, "view/frontend/web/js/loaders", `${loader}.js`),
@@ -34,26 +34,26 @@ for (const loader of [
 
   assert.equal(actual, result.code, `${loader}.min.js must be regenerated from source`);
 
-  if (loader === "boomerang-loader-v15") {
+  if (loader === "boomerang-loader-v16") {
     assert.equal(
       sha256(source),
-      "e22055fc1919b89ab8ba6530a415636c6d31df328c10f096a500ae5a37e93d6d",
-      "readable standard loader must match the reviewed WordPress source"
+      "be771d0d7a027d421ec368194d6783a426f4dc40fc3505a4952d1d582e9befb6",
+      "readable standard loader must match the reviewed Basicrum v16 source"
     );
     assert.equal(
       sha256(actual),
-      "a9c283722d1d2eb97a7e1820d51ba3c317a5f2641f7358922931ae305aab0281",
-      "minified standard loader must match the reviewed WordPress source"
+      "272ecbb5a924a61faa7ece12d6a29402ba1c6d452283a265e035a6a9ec40ec89",
+      "minified standard loader must match the reviewed Basicrum v16 build"
     );
   }
 }
 
 const standardSource = fs.readFileSync(
-  path.join(root, "view/frontend/web/js/loaders/boomerang-loader-v15.js"),
+  path.join(root, "view/frontend/web/js/loaders/boomerang-loader-v16.js"),
   "utf8"
 ).trim();
 const consentSource = fs.readFileSync(
-  path.join(root, "view/frontend/web/js/loaders/consent-boomerang-loader-v1-15.js"),
+  path.join(root, "view/frontend/web/js/loaders/consent-boomerang-loader-v1-16.js"),
   "utf8"
 );
 const embedded = consentSource.match(
