@@ -67,11 +67,11 @@ assert.equal(
 );
 
 const boomerang = fs.readFileSync(
-  path.join(root, "view/frontend/web/js/boomr/boomerang-1.815.60.cutting-edge.min.js")
+  path.join(root, "view/frontend/web/js/boomr/boomerang-1.850.60.cutting-edge.basicrum.2.min.js")
 );
 assert.equal(
   sha256(boomerang),
-  "90e8a1c85949b10d43e441efc3f0545f95e4384e26ee3042344a8b2b4110589c",
+  "1061c268e976bbc353a324d12dbf48f97cde80a56b592cc0e02dc7988f79a736",
   "Boomerang artifact must match the reviewed build"
 );
 

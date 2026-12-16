@@ -888,6 +888,11 @@ $tests['template renders safely and selects consent or immediate loader'] = func
     ];
     $consent = $render($base);
     basicrum_assert_contains('Basicrum_Analytics/js/', $consent, 'canonical static asset module identifier');
+    basicrum_assert_contains(
+        'Basicrum_Analytics/js/boomr/boomerang-1.850.60.cutting-edge.basicrum.2.min.js',
+        $consent,
+        'versioned Boomerang release asset'
+    );
     basicrum_assert_contains('consent-boomerang-loader-v1-15.min.js', $consent, 'consent loader');
     basicrum_assert_contains('brum_site_id', $consent, 'Site ID variable');
     basicrum_assert_contains('p_gen', $consent, 'generator variable');
@@ -1049,9 +1054,9 @@ $tests['CSP collector follows the effective runtime gate and emits origin-only f
 };
 
 $tests['reviewed Boomerang artifact and notices are pinned'] = function () use ($root): void {
-    $artifact = $root . '/view/frontend/web/js/boomr/boomerang-1.815.60.cutting-edge.min.js';
+    $artifact = $root . '/view/frontend/web/js/boomr/boomerang-1.850.60.cutting-edge.basicrum.2.min.js';
     basicrum_assert_same(
-        '90e8a1c85949b10d43e441efc3f0545f95e4384e26ee3042344a8b2b4110589c',
+        '1061c268e976bbc353a324d12dbf48f97cde80a56b592cc0e02dc7988f79a736',
         hash_file('sha256', $artifact),
         'Boomerang checksum'
     );

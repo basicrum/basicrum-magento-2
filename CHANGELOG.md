@@ -4,6 +4,12 @@ Notable changes to Basicrum Analytics are recorded here.
 
 ## [Unreleased]
 
+### Changed
+
+- Upgrade Boomerang to [1.850.60+basicrum.2](https://github.com/basicrum/boomerang/releases/tag/1.850.60%2Bbasicrum.2).
+  This improves cookie domain detection and INP processing times, applies cookie
+  settings from the first write, and keeps the initializer configuration local.
+
 ## [0.1.2] - 2026-11-12
 
 ### Changed

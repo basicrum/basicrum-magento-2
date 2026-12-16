@@ -46,4 +46,12 @@ class Footer implements ArgumentInterface
     {
         return Config::BOOMERANG_VERSION;
     }
+
+    /**
+     * The release filename places the build flavor before the Basicrum revision.
+     */
+    public function getBoomerangFilename(): string
+    {
+        return 'boomerang-' . str_replace('+', '.cutting-edge.', $this->getBoomerangVersion()) . '.min.js';
+    }
 }

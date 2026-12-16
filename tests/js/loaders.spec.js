@@ -34,9 +34,8 @@ window.BOOMR.utils = {
     window.__utilityCookieRemovals.push(name);
   }
 };
-window.basicRumInitConfig = window.basicRumBoomerangConfig;
-if (window.basicRumInitConfig) {
-  window.BOOMR.init(window.basicRumInitConfig);
+if (window.basicRumBoomerangConfig) {
+  window.BOOMR.init(window.basicRumBoomerangConfig);
 }
 `;
 

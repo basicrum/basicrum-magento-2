@@ -7,7 +7,7 @@ const assetPaths = [
   "js/loaders/consent-boomerang-loader-v1-15.min.js",
   "js/loaders/boomerang-loader-v15.js",
   "js/loaders/boomerang-loader-v15.min.js",
-  "js/boomr/boomerang-1.815.60.cutting-edge.min.js"
+  "js/boomr/boomerang-1.850.60.cutting-edge.basicrum.2.min.js"
 ];
 
 async function verifyAsset(response) {

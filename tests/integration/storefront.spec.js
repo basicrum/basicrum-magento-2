@@ -9,6 +9,7 @@ const storefrontUrl = process.env.MAGENTO_STOREFRONT_URL;
 
 function expectHomeBeacon(beacon) {
   const parameters = requestParameters(beacon);
+  expect(parameters.get("v")).toBe("1.850.60+basicrum.2");
   expect(parameters.get("p_type")).toBe("Home");
   expect(parameters.get("p_gen")).toBe("mage2");
   expect(parameters.get("brum_site_id")).toBe(siteId);
@@ -71,7 +72,7 @@ test("rendered Magento storefront stays silent until allow and sends the expecte
   expectHomeBeacon(beacons[0]);
   expect(await assetEvidence()).toEqual(expect.arrayContaining([
     "js/loaders/consent-boomerang-loader-v1-15.min.js",
-    "js/boomr/boomerang-1.815.60.cutting-edge.min.js"
+    "js/boomr/boomerang-1.850.60.cutting-edge.basicrum.2.min.js"
   ]));
 
   await page.evaluate(() => window.OPT_OUT_BASICRUM_LOADER_WRAPPER());
@@ -147,7 +148,7 @@ test("independent visitors share cached configuration but never a consent grant"
     const assets = await Promise.all(assetChecks);
     const error = assets.find(result => result instanceof Error);
     if (error) throw error;
-    expect(assets).toContain("js/boomr/boomerang-1.815.60.cutting-edge.min.js");
+    expect(assets).toContain("js/boomr/boomerang-1.850.60.cutting-edge.basicrum.2.min.js");
     await page.evaluate(() => window.OPT_OUT_BASICRUM_LOADER_WRAPPER());
     await otherPage.evaluate(() => window.OPT_OUT_BASICRUM_LOADER_WRAPPER());
   } finally {

@@ -69,6 +69,7 @@ test("Basicrum configuration renders in Magento Admin", async ({ page }) => {
   await expect(page.getByText("Monitoring Status", { exact: true })).toBeVisible();
   await expect(page.getByText("Beacon Endpoint", { exact: true })).toBeVisible();
   await expect(page.getByText("Brum Site ID", { exact: true })).toBeVisible();
+  await expect(page.locator("#row_basicrum_general_boomerang_version")).toContainText("1.850.60+basicrum.2");
   await expect(page.locator("#basicrum_consent_mode")).toHaveCount(0);
 
   const displayRows = [

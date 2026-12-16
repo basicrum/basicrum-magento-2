@@ -226,7 +226,7 @@ collector access, retention, and deletion processes.
 
 ## Third-party software and license
 
-Boomerang 1.815.60 provenance, checksums, and license notices are recorded in
+Boomerang 1.850.60+basicrum.2 provenance, checksums, and license notices are recorded in
 [Third-party notices](THIRD-PARTY-NOTICES.txt) and the
 [Boomerang license](view/frontend/web/js/boomr/LICENSE.txt).
 

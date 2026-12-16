@@ -4,11 +4,12 @@ const { test, expect } = require("@playwright/test");
 
 const root = path.resolve(__dirname, "../..");
 const shopUrl = "https://shop.example.test/";
-const boomerangUrl = "https://shop.test/static/version123/Basicrum_Analytics/js/boomr/boomerang-1.815.60.cutting-edge.min.js";
+const boomerangFile = "boomerang-1.850.60.cutting-edge.basicrum.2.min.js";
+const boomerangUrl = `https://shop.test/static/version123/Basicrum_Analytics/js/boomr/${boomerangFile}`;
 const beaconUrl = "https://collector.example.test/beacon";
 const siteId = "550e8400-e29b-41d4-a716-446655440000";
 const realBoomerang = fs.readFileSync(
-  path.join(root, "view/frontend/web/js/boomr/boomerang-1.815.60.cutting-edge.min.js"),
+  path.join(root, "view/frontend/web/js/boomr", boomerangFile),
   "utf8"
 );
 
@@ -93,7 +94,7 @@ async function prepareRealPage(page, options = {}) {
 async function waitForRealBoomerang(page) {
   await expect.poll(
     () => page.evaluate(() => window.BOOMR && window.BOOMR.version)
-  ).toBe("1.815.60");
+  ).toBe("1.850.60+basicrum.2");
 }
 
 async function pauseWaitClock(page) {
@@ -131,6 +132,8 @@ for (const standardLoader of ["boomerang-loader-v15.js", "boomerang-loader-v15.m
 
     const request = gate.beaconRequestData()[0];
     const parameters = requestParameters(request);
+    expect(parameters.get("v")).toBe("1.850.60+basicrum.2");
+    expect(await page.evaluate(() => Object.hasOwn(window, "basicRumInitConfig"))).toBe(false);
     expect(parameters.get("u")).toBe(`${shopUrl}?qs-redacted`);
     expect(parameters.get("p_type")).toBe("Product");
     expect(parameters.get("p_gen")).toBe("mage2");
@@ -176,6 +179,7 @@ for (const consentLoader of [
 
     test("is silent before allow and loads once after repeated allow", async ({ context, page }) => {
       const gate = await prepareRealPage(page);
+      await page.evaluate(() => { window.basicRumInitConfig = "store-owned"; });
       await page.addScriptTag({ path: loaderPath(consentLoader) });
       await page.waitForTimeout(300);
       expect(gate.boomerangRequests()).toBe(0);
@@ -190,11 +194,14 @@ for (const consentLoader of [
       await waitForRealBoomerang(page);
       await expect.poll(() => gate.beaconRequests(), { timeout: 10000 }).toBeGreaterThan(0);
       expect(gate.boomerangRequests()).toBe(1);
+      expect(await page.evaluate(() => window.basicRumInitConfig)).toBe("store-owned");
 
       const parameters = requestParameters(gate.beaconRequestData()[0]);
       expect(parameters.get("p_gen")).toBe("mage2");
       expect(parameters.get("brum_site_id")).toBe(siteId);
-      expect((await context.cookies(shopUrl)).map((cookie) => cookie.name).sort()).toEqual(["RT"]);
+      expect(await context.cookies(shopUrl)).toEqual([
+        expect.objectContaining({ name: "RT", secure: true, sameSite: "Strict" })
+      ]);
     });
 
     test("denial before loading remains eligible for a later allow", async ({ page }) => {
@@ -222,7 +229,8 @@ for (const consentLoader of [
 
       expect(gate.beaconRequests()).toBe(0);
       expect((await context.cookies(shopUrl)).some((cookie) => ["RT", "BA"].includes(cookie.name))).toBe(false);
-      expect(await page.evaluate(() => window.basicRumInitConfig || null)).toBe(null);
+      expect(await page.evaluate(() => window.basicRumBoomerangConfig)).toBe(null);
+      expect(await page.evaluate(() => Object.hasOwn(window, "basicRumInitConfig"))).toBe(false);
     });
 
     test("withdrawal after initialization cancels the pending page-load beacon", async ({ context, page }) => {
