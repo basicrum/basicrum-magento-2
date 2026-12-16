@@ -62,6 +62,7 @@ test("native enforcing CSP permits first-party scripts and consent-gated beacons
     expect(beacons).toHaveLength(before);
     expect((await context.cookies()).filter(cookie => ["RT", "BA"].includes(cookie.name))).toEqual([]);
     expect(await page.evaluate(() => window.BOOMR.version)).toBeUndefined();
+    expect(await page.evaluate(() => window.BOOMR.requireBodyForIframe)).toBe(true);
     expect(await page.evaluate(() => window.basicRumBoomerangConfig.beacon_url)).toBe(beaconUrl);
 
     const loader = page.locator('script[src*="Basicrum_Analytics/js/loaders/consent-boomerang-loader-v1-16.min.js"]');

@@ -37,12 +37,12 @@ for (const loader of [
   if (loader === "boomerang-loader-v16") {
     assert.equal(
       sha256(source),
-      "be771d0d7a027d421ec368194d6783a426f4dc40fc3505a4952d1d582e9befb6",
+      "6e4ae02af6fd596ec87647dbce6a5602b054123dbf18b71609766048fd196b9b",
       "readable standard loader must match the reviewed Basicrum v16 source"
     );
     assert.equal(
       sha256(actual),
-      "272ecbb5a924a61faa7ece12d6a29402ba1c6d452283a265e035a6a9ec40ec89",
+      "efe982a23edadb6c88ec9fc03a0c183280ab246213d3f04aa3dc5b0fa10c2576",
       "minified standard loader must match the reviewed Basicrum v16 build"
     );
   }

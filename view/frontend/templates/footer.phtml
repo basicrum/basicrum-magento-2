@@ -91,6 +91,7 @@ $scriptString = <<<JS
     w.BOOMR = w.BOOMR || {};
     var b = w.BOOMR;
     b.url = {$boomerangUrlJson};
+    b.requireBodyForIframe = true;
 {$waitScript}
     w.basicRumBoomerangConfig = {$boomerangConfigJson};
 })(window);

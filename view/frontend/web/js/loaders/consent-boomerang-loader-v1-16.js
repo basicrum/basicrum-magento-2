@@ -88,6 +88,16 @@
             return;
         }
 
+        // A script optimizer may have moved the loader into the head before the body exists.
+        if (window.BOOMR.requireBodyForIframe && !doc.body) {
+            doc.addEventListener("DOMContentLoaded", function() {
+                if (doc.body && !window.basicRumConsentWithdrawn) {
+                    iframeLoader(wasFallback);
+                }
+            }, { once: true });
+            return;
+        }
+
         // The rest of this function is for browsers that don't support Preload hints but will work with CSP & iframes
         iframe = document.createElement("IFRAME");
 
@@ -153,6 +163,13 @@
         doc.close();
     }
 
+    // A late preload error must not queue a second iframe while the first waits for the body.
+    function fallback() {
+        if (!promoted) {
+            iframeLoader(true);
+        }
+    }
+
     // See if Preload is supported or not
     var link = document.createElement("link");
 
@@ -169,16 +186,10 @@
 
         // Add our script tag if successful, fallback to iframe if not
         link.addEventListener("load", promote);
-        link.addEventListener("error", function() {
-            iframeLoader(true);
-        });
+        link.addEventListener("error", fallback);
 
         // Have a fallback in case Preload does nothing or is slow
-        setTimeout(function() {
-            if (!promoted) {
-                iframeLoader(true);
-            }
-        }, LOADER_TIMEOUT);
+        setTimeout(fallback, LOADER_TIMEOUT);
 
         // Note the timestamp we started trying to Preload
         BOOMR_lstart = new Date().getTime();

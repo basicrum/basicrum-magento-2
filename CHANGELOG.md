@@ -12,6 +12,8 @@ Notable changes to Basicrum Analytics are recorded here.
 - Update the immediate and consent loaders to Boomerang snippet v16. The snippet
   supports a configurable preload timeout and identifies the fallback iframe
   as `boomr-if`.
+- Require the fallback iframe to load inside `<body>` even when a script
+  optimizer moves the loader into `<head>`.
 
 ## [0.1.2] - 2026-11-12
 

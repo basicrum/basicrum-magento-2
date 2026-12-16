@@ -894,6 +894,7 @@ $tests['template renders safely and selects consent or immediate loader'] = func
         'versioned Boomerang release asset'
     );
     basicrum_assert_contains('consent-boomerang-loader-v1-16.min.js', $consent, 'consent loader');
+    basicrum_assert_contains('b.requireBodyForIframe = true;', $consent, 'consent iframe requires the body');
     basicrum_assert_contains('brum_site_id', $consent, 'Site ID variable');
     basicrum_assert_contains('p_gen', $consent, 'generator variable');
     basicrum_assert_contains('mage2', $consent, 'Magento generator value');
@@ -906,6 +907,7 @@ $tests['template renders safely and selects consent or immediate loader'] = func
     $base[basicrum_test_key($default, 0, Config::XML_PATH_CONSENT_ENABLED)] = '0';
     $immediate = $render($base);
     basicrum_assert_contains('boomerang-loader-v16.min.js', $immediate, 'immediate loader');
+    basicrum_assert_contains('b.requireBodyForIframe = true;', $immediate, 'immediate iframe requires the body');
     basicrum_assert_not_contains('consent-boomerang-loader-v1-16.min.js', $immediate, 'no consent loader');
 };
 

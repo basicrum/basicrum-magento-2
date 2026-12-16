@@ -29,7 +29,8 @@ The Boomerang copyright notice and BSD license remain applicable to this file.
 - Source: Boomerang Loader Snippet version 16 from
   https://github.com/basicrum/boomerang/blob/f78e5acd55621a605d59a480d849add4dac7bd9b/snippets/loader-snippet.js
 - Basicrum omits the upstream test code and requires a nonempty URL supplied
-  directly on `window.BOOMR` by the platform.
+  directly on `window.BOOMR` by the platform. It adds a body-only iframe
+  option and guards against duplicate fallback attempts.
 
 The consent wrapper adds Basicrum lifecycle, withdrawal, wait cancellation,
 and measurement-cookie cleanup around the loader. Those adaptations do not change

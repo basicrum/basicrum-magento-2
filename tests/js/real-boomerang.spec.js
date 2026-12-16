@@ -41,11 +41,17 @@ async function prepareRealPage(page, options = {}) {
     : Promise.resolve();
   const downloadStarted = new Promise((resolve) => { markDownloadStarted = resolve; });
 
+  // Global setup renders the actual Magento footer, including its wait plugin.
+  const fixtures = JSON.parse(fs.readFileSync(path.join(root, ".test-results/rendered-footer.json"), "utf8"));
+  const fixture = options.fixture || (options.stripQueryString ? "redacted" : "default");
+  expect(fixtures[fixture]).toBeTruthy();
+  const head = options.beforeBody ? `<script>${fixtures[fixture]}</script>${options.beforeBody}` : "";
+
   await page.route(`${shopUrl}*`, (route) => route.fulfill({
     contentType: "text/html",
     body: `<!doctype html><html><head><link rel="icon" href="data:,">${
       resourceUrl ? `<link rel="stylesheet" href="${resourceUrl}">` : ""
-    }</head><body></body></html>`
+    }${head}</head><body></body></html>`
   }));
   if (resourceUrl) {
     await page.route(resourceUrl, (route) => route.fulfill({
@@ -77,12 +83,9 @@ async function prepareRealPage(page, options = {}) {
   });
 
   await page.goto(pageUrl, options.referrerUrl ? { referer: options.referrerUrl } : undefined);
-  // This is freshly rendered by the real Config, Footer and footer.phtml in
-  // global setup, not a JavaScript reimplementation of the PHP wait plugin.
-  const fixtures = JSON.parse(fs.readFileSync(path.join(root, ".test-results/rendered-footer.json"), "utf8"));
-  const fixture = options.fixture || (options.stripQueryString ? "redacted" : "default");
-  expect(fixtures[fixture]).toBeTruthy();
-  await page.addScriptTag({ content: fixtures[fixture] });
+  if (!head) {
+    await page.addScriptTag({ content: fixtures[fixture] });
+  }
 
   return {
     downloadStarted,
@@ -91,6 +94,22 @@ async function prepareRealPage(page, options = {}) {
     beaconRequests: () => beaconRequestData.length,
     beaconRequestData: () => beaconRequestData
   };
+}
+
+// Simulate an optimizer moving the scripts to the head on a browser without preload.
+function loaderBeforeBody(loader, withdraw = false) {
+  const source = fs.readFileSync(loaderPath(loader), "utf8");
+  return `<script>Object.defineProperty(HTMLLinkElement.prototype, "relList", { value: null });</script>
+    <script>${source}</script>
+    <script>
+      ${consentLoaders.includes(loader) ? "window.OPT_IN_BASICRUM_LOADER_WRAPPER();" : ""}
+      window.earlyLoad = {
+        started: window.BOOMR.snippetExecuted,
+        hasBody: Boolean(document.body),
+        frames: document.querySelectorAll("iframe").length
+      };
+      ${withdraw ? "window.OPT_OUT_BASICRUM_LOADER_WRAPPER();" : ""}
+    </script>`;
 }
 
 async function waitForRealBoomerang(page) {
@@ -116,6 +135,16 @@ async function waitForRenderedTimer(page) {
 }
 
 for (const loader of [...standardLoaders, ...consentLoaders]) {
+  test(`an early iframe waits for the body without preload: ${loader}`, async ({ page }) => {
+    const gate = await prepareRealPage(page, { beforeBody: loaderBeforeBody(loader) });
+    expect(await page.evaluate(() => window.earlyLoad)).toEqual({ started: true, hasBody: false, frames: 0 });
+    await expect(page.locator("body > iframe#boomr-if")).toHaveCount(1);
+    await waitForRealBoomerang(page);
+    await expect.poll(() => gate.beaconRequests()).toBe(1);
+    expect(gate.boomerangRequests()).toBe(1);
+    expect(requestParameters(gate.beaconRequestData()[0]).get("sm")).toBe("i");
+  });
+
   test(`a slow preload falls back to one body iframe after the configured timeout: ${loader}`, async ({ page }) => {
     await pauseWaitClock(page);
     const gate = await prepareRealPage(page, { holdDownload: true });
@@ -130,6 +159,8 @@ for (const loader of [...standardLoaders, ...consentLoaders]) {
     await expect(page.locator("iframe")).toHaveCount(0);
     await page.clock.runFor(1);
     await expect(page.locator("body > iframe#boomr-if")).toHaveCount(1);
+    await page.locator('head > link[rel="preload"]').dispatchEvent("error");
+    await expect(page.locator("iframe")).toHaveCount(1);
 
     gate.releaseDownload();
     await page.clock.resume();
@@ -178,6 +209,14 @@ for (const standardLoader of standardLoaders) {
 
 for (const consentLoader of consentLoaders) {
   test.describe(`real Boomerang consent lifecycle: ${consentLoader}`, () => {
+    test("withdrawal while waiting for the body cancels iframe loading", async ({ page }) => {
+      const gate = await prepareRealPage(page, { beforeBody: loaderBeforeBody(consentLoader, true) });
+      expect(await page.evaluate(() => window.basicRumConsentWithdrawn)).toBe(true);
+      await expect(page.locator("iframe")).toHaveCount(0);
+      expect(gate.boomerangRequests()).toBe(0);
+      expect(gate.beaconRequests()).toBe(0);
+    });
+
     test("the rendered wait plugin delays the beacon, then completes", async ({ page }) => {
       await pauseWaitClock(page);
       const gate = await prepareRealPage(page, { fixture: "delayed" });
