@@ -4,6 +4,10 @@ Notable changes to Basicrum Analytics are recorded here.
 
 ## [0.1.3] - Unreleased
 
+### Added
+
+- Show a short release note below Boomerang Version in Admin General Settings.
+
 ### Changed
 
 - Upgrade Boomerang to [1.850.60+basicrum.2](https://github.com/basicrum/boomerang/releases/tag/1.850.60%2Bbasicrum.2).

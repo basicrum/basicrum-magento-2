@@ -850,7 +850,12 @@ $tests['system fields preserve default website and store inheritance'] = functio
         (string) $getField($xml, 'general', 'brum_site_id')->backend_model,
         'Site ID save validator'
     );
-    foreach (['monitoring_status' => 'Status', 'boomerang_version' => 'BoomerangVersion'] as $id => $renderer) {
+    $displayFields = [
+        'monitoring_status' => 'Status',
+        'boomerang_version' => 'BoomerangVersion',
+        'release_notes' => 'ReadOnlyField',
+    ];
+    foreach ($displayFields as $id => $renderer) {
         basicrum_assert_same(
             'Basicrum\\Analytics\\Block\\Adminhtml\\System\\Config\\' . $renderer,
             (string) $getField($xml, 'general', $id)->frontend_model,

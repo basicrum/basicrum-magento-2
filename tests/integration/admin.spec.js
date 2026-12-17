@@ -1,4 +1,5 @@
 const { gzipSync } = require("node:zlib");
+const { version: moduleVersion } = require("../../package.json");
 const { test, expect } = require("./fixtures");
 const { expectAdminCsp } = require("./csp");
 const { readBoomerangBundle } = require("./served-assets");
@@ -83,9 +84,14 @@ test("Basicrum configuration renders in Magento Admin", async ({ page }) => {
     );
   });
 
+  const releaseNotes = page.locator("#row_basicrum_general_release_notes");
+  await expect(releaseNotes.getByText(`What’s new in Basicrum ${moduleVersion}`, { exact: true })).toBeVisible();
+  await expect(releaseNotes.locator(".value")).toContainText("Loader v16");
+
   const displayRows = [
     "basicrum_general_monitoring_status",
     "basicrum_general_boomerang_version",
+    "basicrum_general_release_notes",
     "basicrum_consent_integration_help"
   ];
   const expectDisplayOnlyRows = async () => {
