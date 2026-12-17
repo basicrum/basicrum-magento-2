@@ -48,12 +48,6 @@
                     <label>Boomerang Version</label>
                     <frontend_model>Basicrum\Analytics\Block\Adminhtml\System\Config\BoomerangVersion</frontend_model>
                 </field>
-                <field id="release_notes" translate="label comment" type="note" sortOrder="50"
-                       showInDefault="1" showInWebsite="1" showInStore="1">
-                    <label>What’s new in Basicrum 0.1.3</label>
-                    <frontend_model>Basicrum\Analytics\Block\Adminhtml\System\Config\ReadOnlyField</frontend_model>
-                    <comment>Boomerang now tracks sessions more reliably across store subdomains and reports more accurate processing times for Interaction to Next Paint (INP). Loader v16 keeps its fallback iframe in the page body. No settings changes are needed.</comment>
-                </field>
             </group>
             <group id="consent" translate="label comment" type="text" sortOrder="20"
                    showInDefault="1" showInWebsite="1" showInStore="1">

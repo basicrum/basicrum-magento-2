@@ -69,6 +69,11 @@ test("Basicrum configuration renders in Magento Admin", async ({ page }) => {
     })
     .toBe(true);
   await expect(logo.locator("span")).toHaveText("Basicrum Analytics");
+  const release = page.locator(".basicrum-config-release");
+  await expect(release.getByText(`New in ${moduleVersion}`, { exact: true })).toBeVisible();
+  await expect(release.getByRole("link", { name: "Full changelog" })).toHaveAttribute(
+    "href", "https://github.com/basicrum/basicrum-magento-2/blob/main/CHANGELOG.md"
+  );
   await expect(page.getByText("Monitoring Status", { exact: true })).toBeVisible();
   await expect(page.getByText("Beacon Endpoint", { exact: true })).toBeVisible();
   await expect(page.getByText("Brum Site ID", { exact: true })).toBeVisible();
@@ -84,17 +89,13 @@ test("Basicrum configuration renders in Magento Admin", async ({ page }) => {
     );
   });
 
-  const releaseNotes = page.locator("#row_basicrum_general_release_notes");
-  await expect(releaseNotes.getByText(`What’s new in Basicrum ${moduleVersion}`, { exact: true })).toBeVisible();
-  await expect(releaseNotes.locator(".value")).toContainText("Loader v16");
-
   const displayRows = [
     "basicrum_general_monitoring_status",
     "basicrum_general_boomerang_version",
-    "basicrum_general_release_notes",
     "basicrum_consent_integration_help"
   ];
   const expectDisplayOnlyRows = async () => {
+    await expect(release).toHaveCount(1);
     for (const id of displayRows) {
       const row = page.locator("#row_" + id);
       await expect(row).toHaveCount(1);

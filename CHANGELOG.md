@@ -6,7 +6,8 @@ Notable changes to Basicrum Analytics are recorded here.
 
 ### Added
 
-- Show a short release note below Boomerang Version in Admin General Settings.
+- Show a short release summary and a link to the full changelog beneath the
+  Basicrum logo in Admin General Settings.
 
 ### Changed
 
