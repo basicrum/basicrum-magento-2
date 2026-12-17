@@ -154,6 +154,11 @@ both the consent wrapper and the real Boomerang response. Server-side source
 identity alone can no longer pass while stale deployed static content is served.
 Script merging or rewriting is not supported by this exact-byte baseline.
 
+The Admin test compresses the same minified Boomerang bundle with gzip level 6
+and checks the visible Boomerang Version field. The displayed KB figure rounds
+to the nearest 1,024 bytes. When upgrading the bundle, update the size in
+`Block/Adminhtml/System/Config/BoomerangVersion.php` if the rounded value changes.
+
 An additional test establishes two independent anonymous browser contexts. The
 first visitor grants consent and receives a measurement cookie, then requests a
 unique URL that must be a cache MISS. The second visitor's first request to that

@@ -1,5 +1,7 @@
+const { gzipSync } = require("node:zlib");
 const { test, expect } = require("./fixtures");
 const { expectAdminCsp } = require("./csp");
+const { readBoomerangBundle } = require("./served-assets");
 
 const adminUrl = process.env.MAGENTO_ADMIN_URL;
 const adminUsername = process.env.MAGENTO_ADMIN_USERNAME;
@@ -69,8 +71,17 @@ test("Basicrum configuration renders in Magento Admin", async ({ page }) => {
   await expect(page.getByText("Monitoring Status", { exact: true })).toBeVisible();
   await expect(page.getByText("Beacon Endpoint", { exact: true })).toBeVisible();
   await expect(page.getByText("Brum Site ID", { exact: true })).toBeVisible();
-  await expect(page.locator("#row_basicrum_general_boomerang_version")).toContainText("1.850.60+basicrum.2");
   await expect(page.locator("#basicrum_consent_mode")).toHaveCount(0);
+
+  await test.step("Admin shows the gzipped size of the shipped Boomerang bundle", async () => {
+    const bundle = await readBoomerangBundle();
+    const sizeKB = Math.round(gzipSync(bundle, { level: 6 }).length / 1024);
+    const field = page.locator("#row_basicrum_general_boomerang_version .value");
+    await expect(field).toBeVisible();
+    await expect(field).toHaveText(
+      `Boomerang JS v. 1.850.60+basicrum.2 - cutting-edge - ${sizeKB} KB (gzipped)`
+    );
+  });
 
   const displayRows = [
     "basicrum_general_monitoring_status",
