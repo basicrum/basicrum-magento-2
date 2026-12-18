@@ -2,7 +2,7 @@
 
 Notable changes to Basicrum Analytics are recorded here.
 
-## [0.1.3] - Unreleased
+## [0.1.3] - 2026-12-18
 
 ### Added
 
