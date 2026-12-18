@@ -183,6 +183,10 @@ This does not change query parameters in your configured Beacon Endpoint.
 
 ## Caching and CSP
 
+Deploy the footer, consent loader, and Boomerang bundle together. If you
+override the footer, set `window.basicrumBoomerangConfig` before the loader
+runs. Boomerang 1.850.60+basicrum.3 ignores the previous spelling.
+
 After changing module configuration, clean Magento configuration, layout,
 block HTML, and full-page caches. Production deployments must also publish the
 new static assets and invalidate any CDN or optimizer cache that can retain old
@@ -226,7 +230,7 @@ collector access, retention, and deletion processes.
 
 ## Third-party software and license
 
-Boomerang 1.850.60+basicrum.2 provenance, checksums, and license notices are recorded in
+Boomerang 1.850.60+basicrum.3 provenance, checksums, and license notices are recorded in
 [Third-party notices](THIRD-PARTY-NOTICES.txt) and the
 [Boomerang license](view/frontend/web/js/boomr/LICENSE.txt).
 

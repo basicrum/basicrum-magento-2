@@ -4,16 +4,16 @@ The Basicrum module's existing Composer metadata declares the module license as
 MIT. The module also distributes the following third-party software under its
 own license. Nothing in this notice changes or relicenses the module.
 
-## Boomerang 1.850.60+basicrum.2
+## Boomerang 1.850.60+basicrum.3
 
 - Project: Akamai Boomerang (https://github.com/akamai/boomerang)
-- Bundled file: `view/frontend/web/js/boomr/boomerang-1.850.60.cutting-edge.basicrum.2.min.js`
+- Bundled file: `view/frontend/web/js/boomr/boomerang-1.850.60.cutting-edge.basicrum.3.min.js`
 - License: BSD License
 - License text: `view/frontend/web/js/boomr/LICENSE.txt`
-- Release: https://github.com/basicrum/boomerang/releases/tag/1.850.60%2Bbasicrum.2
-- Source: commit `f78e5acd55621a605d59a480d849add4dac7bd9b` in the Basicrum
+- Release: https://github.com/basicrum/boomerang/releases/tag/1.850.60%2Bbasicrum.3
+- Source: commit `431dd4be4ca8383aaad9c6afcaef31b374539a62` in the Basicrum
   fork of Akamai Boomerang
-- SHA-256: `1061c268e976bbc353a324d12dbf48f97cde80a56b592cc0e02dc7988f79a736`
+- SHA-256: `dbe72ee634630302d65c55375bf2b5faf1c3e65e26cd4c5e23f1efeb1f2067bb`
 - The fork customizes interaction metrics, cookie domain detection, cookie
   attributes and initialization from the Basicrum configuration.
 

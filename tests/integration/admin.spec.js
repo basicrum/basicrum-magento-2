@@ -85,7 +85,7 @@ test("Basicrum configuration renders in Magento Admin", async ({ page }) => {
     const field = page.locator("#row_basicrum_general_boomerang_version .value");
     await expect(field).toBeVisible();
     await expect(field).toHaveText(
-      `Boomerang JS v. 1.850.60+basicrum.2 - cutting-edge - ${sizeKB} KB (gzipped)`
+      `Boomerang JS v. 1.850.60+basicrum.3 - cutting-edge - ${sizeKB} KB (gzipped)`
     );
   });
 

@@ -4,7 +4,7 @@ const { test, expect } = require("@playwright/test");
 
 const root = path.resolve(__dirname, "../..");
 const shopUrl = "https://shop.example.test/";
-const boomerangFile = "boomerang-1.850.60.cutting-edge.basicrum.2.min.js";
+const boomerangFile = "boomerang-1.850.60.cutting-edge.basicrum.3.min.js";
 const boomerangUrl = `https://shop.test/static/version123/Basicrum_Analytics/js/boomr/${boomerangFile}`;
 const standardLoaders = ["boomerang-loader-v16.js", "boomerang-loader-v16.min.js"];
 const consentLoaders = ["consent-boomerang-loader-v1-16.js", "consent-boomerang-loader-v1-16.min.js"];
@@ -115,7 +115,7 @@ function loaderBeforeBody(loader, withdraw = false) {
 async function waitForRealBoomerang(page) {
   await expect.poll(
     () => page.evaluate(() => window.BOOMR && window.BOOMR.version)
-  ).toBe("1.850.60+basicrum.2");
+  ).toBe("1.850.60+basicrum.3");
 }
 
 async function pauseWaitClock(page) {
@@ -193,7 +193,7 @@ for (const standardLoader of standardLoaders) {
 
     const request = gate.beaconRequestData()[0];
     const parameters = requestParameters(request);
-    expect(parameters.get("v")).toBe("1.850.60+basicrum.2");
+    expect(parameters.get("v")).toBe("1.850.60+basicrum.3");
     expect(parameters.get("sv")).toBe("16");
     expect(parameters.get("sm")).toBe("p");
     expect(await page.evaluate(() => Object.hasOwn(window, "basicRumInitConfig"))).toBe(false);
@@ -287,17 +287,19 @@ for (const consentLoader of consentLoaders) {
 
     test("withdrawal during download leaves the arrived bundle inert", async ({ context, page }) => {
       const gate = await prepareRealPage(page, { holdDownload: true });
+      expect(await page.evaluate(() => window.basicrumBoomerangConfig?.beacon_url)).toBe(beaconUrl);
       await page.addScriptTag({ path: loaderPath(consentLoader) });
       await page.evaluate(() => window.OPT_IN_BASICRUM_LOADER_WRAPPER());
       await gate.downloadStarted;
       await page.evaluate(() => window.OPT_OUT_BASICRUM_LOADER_WRAPPER());
+      expect(await page.evaluate(() => window.basicrumBoomerangConfig)).toBeNull();
       gate.releaseDownload();
       await waitForRealBoomerang(page);
       await page.waitForTimeout(1000);
 
       expect(gate.beaconRequests()).toBe(0);
       expect((await context.cookies(shopUrl)).some((cookie) => ["RT", "BA"].includes(cookie.name))).toBe(false);
-      expect(await page.evaluate(() => window.basicRumBoomerangConfig)).toBe(null);
+      expect(await page.evaluate(() => window.basicrumBoomerangConfig)).toBe(null);
       expect(await page.evaluate(() => Object.hasOwn(window, "basicRumInitConfig"))).toBe(false);
     });
 
@@ -318,7 +320,7 @@ for (const consentLoader of consentLoaders) {
       expect(gate.beaconRequests()).toBe(0);
       expect(gate.boomerangRequests()).toBe(1);
       expect((await context.cookies(shopUrl)).some((cookie) => ["RT", "BA"].includes(cookie.name))).toBe(false);
-      expect(await page.evaluate(() => window.basicRumBoomerangConfig)).toBe(null);
+      expect(await page.evaluate(() => window.basicrumBoomerangConfig)).toBe(null);
     });
 
     test("withdrawal after a beacon disables further sends and blocks same-page re-grant", async ({ context, page }) => {

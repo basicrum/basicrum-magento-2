@@ -23,7 +23,7 @@ class Config
     public const XML_PATH_WAIT_MS = 'basicrum/performance/delay_ms';
     public const XML_PATH_DEVELOPMENT_MODE = 'basicrum/developer/development_mode';
 
-    public const BOOMERANG_VERSION = '1.850.60+basicrum.2';
+    public const BOOMERANG_VERSION = '1.850.60+basicrum.3';
     public const MAX_WAIT_MS = 30000;
 
     private const BRUM_SITE_ID_PATTERN =

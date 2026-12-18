@@ -34,8 +34,8 @@ window.BOOMR.utils = {
     window.__utilityCookieRemovals.push(name);
   }
 };
-if (window.basicRumBoomerangConfig) {
-  window.BOOMR.init(window.basicRumBoomerangConfig);
+if (window.basicrumBoomerangConfig) {
+  window.BOOMR.init(window.basicrumBoomerangConfig);
 }
 `;
 
@@ -75,7 +75,7 @@ async function preparePage(page, options = {}) {
   await page.goto(shopUrl);
   await page.evaluate((url) => {
     window.BOOMR = { url };
-    window.basicRumBoomerangConfig = { beacon_url: "https://collector.example.test/beacon" };
+    window.basicrumBoomerangConfig = { beacon_url: "https://collector.example.test/beacon" };
     window.__initCalls = 0;
     window.__bundleExecutions = 0;
     window.__disableCalls = 0;
@@ -185,7 +185,7 @@ for (const consentLoader of [
 
       expect(await page.evaluate(() => ({
         cookies: document.cookie,
-        configPresent: Boolean(window.basicRumBoomerangConfig),
+        configPresent: Boolean(window.basicrumBoomerangConfig),
         executions: window.__bundleExecutions
       }))).toEqual({ cookies: "", configPresent: true, executions: 0 });
 
@@ -208,7 +208,7 @@ for (const consentLoader of [
       expect(await page.evaluate(() => ({
         initCalls: window.__initCalls,
         executions: window.__bundleExecutions,
-        config: window.basicRumBoomerangConfig
+        config: window.basicrumBoomerangConfig
       }))).toEqual({ initCalls: 0, executions: 1, config: null });
     });
 

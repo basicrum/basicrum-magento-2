@@ -3,7 +3,7 @@ const { readFile } = require("node:fs/promises");
 const { resolve } = require("node:path");
 
 const webRoot = resolve(__dirname, "../../view/frontend/web");
-const boomerangAsset = "js/boomr/boomerang-1.850.60.cutting-edge.basicrum.2.min.js";
+const boomerangAsset = "js/boomr/boomerang-1.850.60.cutting-edge.basicrum.3.min.js";
 const assetPaths = [
   "js/loaders/consent-boomerang-loader-v1-16.js",
   "js/loaders/consent-boomerang-loader-v1-16.min.js",
