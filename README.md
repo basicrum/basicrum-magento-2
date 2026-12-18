@@ -29,9 +29,9 @@ Back up your application and database, and test on staging first. For production
 use your normal deployment process; enable maintenance mode for an in-place
 installation and disable it only after successful deployment and verification.
 
-To install Basicrum Analytics 0.1.3 once it is available, use the
+Install Basicrum Analytics 0.1.3 with the
 [`basicrum/basicrum-magento-2`](https://packagist.org/packages/basicrum/basicrum-magento-2)
-Composer package:
+Composer package.
 
 ```sh
 composer require 'basicrum/basicrum-magento-2:^0.1.3'
