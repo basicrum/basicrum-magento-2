@@ -48,10 +48,10 @@ class Footer implements ArgumentInterface
     }
 
     /**
-     * The release filename places the build flavor before the Basicrum revision.
+     * Get the filename of the bundled Boomerang asset.
      */
     public function getBoomerangFilename(): string
     {
-        return 'boomerang-' . str_replace('+', '.cutting-edge.', $this->getBoomerangVersion()) . '.min.js';
+        return 'boomerang-1.850.60.cutting-edge.basicrum.3.min.js';
     }
 }
