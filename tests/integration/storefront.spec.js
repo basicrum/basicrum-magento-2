@@ -9,6 +9,8 @@ const storefrontUrl = process.env.MAGENTO_STOREFRONT_URL;
 
 function expectHomeBeacon(beacon) {
   const parameters = requestParameters(beacon);
+  expect(parameters.get("v")).toBe("1.850.60+basicrum.3");
+  expect(parameters.get("sv")).toBe("16");
   expect(parameters.get("p_type")).toBe("Home");
   expect(parameters.get("p_gen")).toBe("mage2");
   expect(parameters.get("brum_site_id")).toBe(siteId);
@@ -52,7 +54,7 @@ test("rendered Magento storefront stays silent until allow and sends the expecte
   expect(boomerangRequests).toBe(0);
   expect(beacons).toHaveLength(0);
   expect((await context.cookies(url.toString())).some((cookie) => ["RT", "BA"].includes(cookie.name))).toBe(false);
-  expect(await page.locator('script[src*="consent-boomerang-loader-v1-15.min.js"]').count()).toBe(1);
+  expect(await page.locator('script[src*="consent-boomerang-loader-v1-16.min.js"]').count()).toBe(1);
 
   // Warm the cookie/vary context established by the first anonymous visit.
   // Routing disables browser HTTP caching; the final navigation below must hit server FPC.
@@ -70,8 +72,8 @@ test("rendered Magento storefront stays silent until allow and sends the expecte
 
   expectHomeBeacon(beacons[0]);
   expect(await assetEvidence()).toEqual(expect.arrayContaining([
-    "js/loaders/consent-boomerang-loader-v1-15.min.js",
-    "js/boomr/boomerang-1.815.60.cutting-edge.min.js"
+    "js/loaders/consent-boomerang-loader-v1-16.min.js",
+    "js/boomr/boomerang-1.850.60.cutting-edge.basicrum.3.min.js"
   ]));
 
   await page.evaluate(() => window.OPT_OUT_BASICRUM_LOADER_WRAPPER());
@@ -85,7 +87,7 @@ test("rendered Magento storefront stays silent until allow and sends the expecte
   expect(beacons).toHaveLength(beaconsBeforeReload);
   expect(boomerangRequests).toBe(1);
   expect((await context.cookies(url.toString())).some((cookie) => ["RT", "BA"].includes(cookie.name))).toBe(false);
-  expect(await page.locator('script[src*="consent-boomerang-loader-v1-15.min.js"]').count()).toBe(1);
+  expect(await page.locator('script[src*="consent-boomerang-loader-v1-16.min.js"]').count()).toBe(1);
 
   await page.evaluate(() => window.OPT_IN_BASICRUM_LOADER_WRAPPER());
   await expect.poll(() => beacons.length, { timeout: 15000 }).toBeGreaterThan(beaconsBeforeReload);
@@ -108,7 +110,7 @@ test("independent visitors share cached configuration but never a consent grant"
   const otherPage = await secondContext.newPage();
   const consentedProbePage = await page.context().newPage();
   const configScript = p => p.locator("script:not([src])").evaluateAll(scripts =>
-    scripts.find(script => script.textContent.includes("w.basicRumBoomerangConfig ="))?.textContent
+    scripts.find(script => script.textContent.includes("w.basicrumBoomerangConfig ="))?.textContent
   );
   try {
     // Establish the second visitor's anonymous Magento vary context before the probe.
@@ -134,7 +136,7 @@ test("independent visitors share cached configuration but never a consent grant"
     await otherPage.waitForFunction(() => typeof window.OPT_IN_BASICRUM_LOADER_WRAPPER === "function");
     await otherPage.waitForTimeout(500);
     const firstConfig = await configScript(consentedProbePage);
-    expect(firstConfig).toContain("w.basicRumBoomerangConfig =");
+    expect(firstConfig).toContain("w.basicrumBoomerangConfig =");
     expect(await configScript(otherPage)).toBe(firstConfig);
     expect(otherTraffic.beacons).toHaveLength(0);
     expect(otherBoomerangRequests).toBe(0);
@@ -147,7 +149,7 @@ test("independent visitors share cached configuration but never a consent grant"
     const assets = await Promise.all(assetChecks);
     const error = assets.find(result => result instanceof Error);
     if (error) throw error;
-    expect(assets).toContain("js/boomr/boomerang-1.815.60.cutting-edge.min.js");
+    expect(assets).toContain("js/boomr/boomerang-1.850.60.cutting-edge.basicrum.3.min.js");
     await page.evaluate(() => window.OPT_OUT_BASICRUM_LOADER_WRAPPER());
     await otherPage.evaluate(() => window.OPT_OUT_BASICRUM_LOADER_WRAPPER());
   } finally {

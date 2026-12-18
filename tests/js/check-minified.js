@@ -11,8 +11,8 @@ function sha256(contents) {
 }
 
 for (const loader of [
-  "boomerang-loader-v15",
-  "consent-boomerang-loader-v1-15"
+  "boomerang-loader-v16",
+  "consent-boomerang-loader-v1-16"
 ]) {
   const source = fs.readFileSync(
     path.join(root, "view/frontend/web/js/loaders", `${loader}.js`),
@@ -34,26 +34,26 @@ for (const loader of [
 
   assert.equal(actual, result.code, `${loader}.min.js must be regenerated from source`);
 
-  if (loader === "boomerang-loader-v15") {
+  if (loader === "boomerang-loader-v16") {
     assert.equal(
       sha256(source),
-      "e22055fc1919b89ab8ba6530a415636c6d31df328c10f096a500ae5a37e93d6d",
-      "readable standard loader must match the reviewed WordPress source"
+      "6e4ae02af6fd596ec87647dbce6a5602b054123dbf18b71609766048fd196b9b",
+      "readable standard loader must match the reviewed Basicrum v16 source"
     );
     assert.equal(
       sha256(actual),
-      "a9c283722d1d2eb97a7e1820d51ba3c317a5f2641f7358922931ae305aab0281",
-      "minified standard loader must match the reviewed WordPress source"
+      "efe982a23edadb6c88ec9fc03a0c183280ab246213d3f04aa3dc5b0fa10c2576",
+      "minified standard loader must match the reviewed Basicrum v16 build"
     );
   }
 }
 
 const standardSource = fs.readFileSync(
-  path.join(root, "view/frontend/web/js/loaders/boomerang-loader-v15.js"),
+  path.join(root, "view/frontend/web/js/loaders/boomerang-loader-v16.js"),
   "utf8"
 ).trim();
 const consentSource = fs.readFileSync(
-  path.join(root, "view/frontend/web/js/loaders/consent-boomerang-loader-v1-15.js"),
+  path.join(root, "view/frontend/web/js/loaders/consent-boomerang-loader-v1-16.js"),
   "utf8"
 );
 const embedded = consentSource.match(
@@ -67,11 +67,11 @@ assert.equal(
 );
 
 const boomerang = fs.readFileSync(
-  path.join(root, "view/frontend/web/js/boomr/boomerang-1.815.60.cutting-edge.min.js")
+  path.join(root, "view/frontend/web/js/boomr/boomerang-1.850.60.cutting-edge.basicrum.3.min.js")
 );
 assert.equal(
   sha256(boomerang),
-  "90e8a1c85949b10d43e441efc3f0545f95e4384e26ee3042344a8b2b4110589c",
+  "dbe72ee634630302d65c55375bf2b5faf1c3e65e26cd4c5e23f1efeb1f2067bb",
   "Boomerang artifact must match the reviewed build"
 );
 

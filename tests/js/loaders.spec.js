@@ -34,9 +34,8 @@ window.BOOMR.utils = {
     window.__utilityCookieRemovals.push(name);
   }
 };
-window.basicRumInitConfig = window.basicRumBoomerangConfig;
-if (window.basicRumInitConfig) {
-  window.BOOMR.init(window.basicRumInitConfig);
+if (window.basicrumBoomerangConfig) {
+  window.BOOMR.init(window.basicrumBoomerangConfig);
 }
 `;
 
@@ -76,7 +75,7 @@ async function preparePage(page, options = {}) {
   await page.goto(shopUrl);
   await page.evaluate((url) => {
     window.BOOMR = { url };
-    window.basicRumBoomerangConfig = { beacon_url: "https://collector.example.test/beacon" };
+    window.basicrumBoomerangConfig = { beacon_url: "https://collector.example.test/beacon" };
     window.__initCalls = 0;
     window.__bundleExecutions = 0;
     window.__disableCalls = 0;
@@ -90,7 +89,7 @@ async function preparePage(page, options = {}) {
   };
 }
 
-for (const standardLoader of ["boomerang-loader-v15.js", "boomerang-loader-v15.min.js"]) {
+for (const standardLoader of ["boomerang-loader-v16.js", "boomerang-loader-v16.min.js"]) {
   test(`immediate loader executes Boomerang once: ${standardLoader}`, async ({ page }) => {
     const harness = await preparePage(page);
     await page.addScriptTag({ path: loaderPath(standardLoader) });
@@ -107,10 +106,10 @@ for (const standardLoader of ["boomerang-loader-v15.js", "boomerang-loader-v15.m
 }
 
 for (const loader of [
-  "boomerang-loader-v15.js",
-  "boomerang-loader-v15.min.js",
-  "consent-boomerang-loader-v1-15.js",
-  "consent-boomerang-loader-v1-15.min.js"
+  "boomerang-loader-v16.js",
+  "boomerang-loader-v16.min.js",
+  "consent-boomerang-loader-v1-16.js",
+  "consent-boomerang-loader-v1-16.min.js"
 ]) {
   test(`requires an own nonempty Boomerang URL: ${loader}`, async ({ page }) => {
     const harness = await preparePage(page);
@@ -135,8 +134,8 @@ for (const loader of [
 }
 
 for (const consentLoader of [
-  "consent-boomerang-loader-v1-15.js",
-  "consent-boomerang-loader-v1-15.min.js"
+  "consent-boomerang-loader-v1-16.js",
+  "consent-boomerang-loader-v1-16.min.js"
 ]) {
   test.describe(`consent wrapper: ${consentLoader}`, () => {
     test("stays inert despite existing measurement cookies", async ({ page }) => {
@@ -186,7 +185,7 @@ for (const consentLoader of [
 
       expect(await page.evaluate(() => ({
         cookies: document.cookie,
-        configPresent: Boolean(window.basicRumBoomerangConfig),
+        configPresent: Boolean(window.basicrumBoomerangConfig),
         executions: window.__bundleExecutions
       }))).toEqual({ cookies: "", configPresent: true, executions: 0 });
 
@@ -209,7 +208,7 @@ for (const consentLoader of [
       expect(await page.evaluate(() => ({
         initCalls: window.__initCalls,
         executions: window.__bundleExecutions,
-        config: window.basicRumBoomerangConfig
+        config: window.basicrumBoomerangConfig
       }))).toEqual({ initCalls: 0, executions: 1, config: null });
     });
 

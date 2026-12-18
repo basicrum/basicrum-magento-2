@@ -46,4 +46,12 @@ class Footer implements ArgumentInterface
     {
         return Config::BOOMERANG_VERSION;
     }
+
+    /**
+     * Get the filename of the bundled Boomerang asset.
+     */
+    public function getBoomerangFilename(): string
+    {
+        return 'boomerang-1.850.60.cutting-edge.basicrum.3.min.js';
+    }
 }

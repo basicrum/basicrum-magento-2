@@ -4,8 +4,8 @@ const UglifyJS = require("uglify-js");
 
 const root = path.resolve(__dirname, "../..");
 const loaders = [
-  "boomerang-loader-v15",
-  "consent-boomerang-loader-v1-15"
+  "boomerang-loader-v16",
+  "consent-boomerang-loader-v1-16"
 ];
 
 for (const loader of loaders) {

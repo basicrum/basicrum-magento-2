@@ -1,5 +1,8 @@
+const { gzipSync } = require("node:zlib");
+const { version: moduleVersion } = require("../../package.json");
 const { test, expect } = require("./fixtures");
 const { expectAdminCsp } = require("./csp");
+const { readBoomerangBundle } = require("./served-assets");
 
 const adminUrl = process.env.MAGENTO_ADMIN_URL;
 const adminUsername = process.env.MAGENTO_ADMIN_USERNAME;
@@ -66,10 +69,25 @@ test("Basicrum configuration renders in Magento Admin", async ({ page }) => {
     })
     .toBe(true);
   await expect(logo.locator("span")).toHaveText("Basicrum Analytics");
+  const release = page.locator(".basicrum-config-release");
+  await expect(release.getByText(`New in ${moduleVersion}`, { exact: true })).toBeVisible();
+  await expect(release.getByRole("link", { name: "Full changelog" })).toHaveAttribute(
+    "href", "https://github.com/basicrum/basicrum-magento-2/blob/main/CHANGELOG.md"
+  );
   await expect(page.getByText("Monitoring Status", { exact: true })).toBeVisible();
   await expect(page.getByText("Beacon Endpoint", { exact: true })).toBeVisible();
   await expect(page.getByText("Brum Site ID", { exact: true })).toBeVisible();
   await expect(page.locator("#basicrum_consent_mode")).toHaveCount(0);
+
+  await test.step("Admin shows the gzipped size of the shipped Boomerang bundle", async () => {
+    const bundle = await readBoomerangBundle();
+    const sizeKB = Math.round(gzipSync(bundle, { level: 6 }).length / 1024);
+    const field = page.locator("#row_basicrum_general_boomerang_version .value");
+    await expect(field).toBeVisible();
+    await expect(field).toHaveText(
+      `Boomerang JS v. 1.850.60+basicrum.3 - cutting-edge - ${sizeKB} KB (gzipped)`
+    );
+  });
 
   const displayRows = [
     "basicrum_general_monitoring_status",
@@ -77,6 +95,7 @@ test("Basicrum configuration renders in Magento Admin", async ({ page }) => {
     "basicrum_consent_integration_help"
   ];
   const expectDisplayOnlyRows = async () => {
+    await expect(release).toHaveCount(1);
     for (const id of displayRows) {
       const row = page.locator("#row_" + id);
       await expect(row).toHaveCount(1);

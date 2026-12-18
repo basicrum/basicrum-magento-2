@@ -2,13 +2,19 @@ const { createHash } = require("node:crypto");
 const { readFile } = require("node:fs/promises");
 const { resolve } = require("node:path");
 
+const webRoot = resolve(__dirname, "../../view/frontend/web");
+const boomerangAsset = "js/boomr/boomerang-1.850.60.cutting-edge.basicrum.3.min.js";
 const assetPaths = [
-  "js/loaders/consent-boomerang-loader-v1-15.js",
-  "js/loaders/consent-boomerang-loader-v1-15.min.js",
-  "js/loaders/boomerang-loader-v15.js",
-  "js/loaders/boomerang-loader-v15.min.js",
-  "js/boomr/boomerang-1.815.60.cutting-edge.min.js"
+  "js/loaders/consent-boomerang-loader-v1-16.js",
+  "js/loaders/consent-boomerang-loader-v1-16.min.js",
+  "js/loaders/boomerang-loader-v16.js",
+  "js/loaders/boomerang-loader-v16.min.js",
+  boomerangAsset
 ];
+
+function readBoomerangBundle() {
+  return readFile(resolve(webRoot, boomerangAsset));
+}
 
 async function verifyAsset(response) {
   const pathname = new URL(response.url()).pathname;
@@ -17,7 +23,7 @@ async function verifyAsset(response) {
   const asset = pathname.split(marker)[1];
   if (!assetPaths.includes(asset)) throw new Error(`Unrecognized Basicrum script: ${asset}`);
   if (response.status() !== 200) throw new Error(`Basicrum script was not served: ${asset}`);
-  const expected = await readFile(resolve(__dirname, "../../view/frontend/web", asset));
+  const expected = await readFile(resolve(webRoot, asset));
   const served = await response.body();
   const hash = value => createHash("sha256").update(value).digest("hex");
   if (hash(served) !== hash(expected)) {
@@ -26,4 +32,4 @@ async function verifyAsset(response) {
   return asset;
 }
 
-module.exports = { verifyAsset };
+module.exports = { readBoomerangBundle, verifyAsset };

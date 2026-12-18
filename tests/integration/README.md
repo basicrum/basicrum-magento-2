@@ -66,7 +66,7 @@ From a clean committed checkout with the containers running:
 docker compose -f tests/integration/docker/compose.yaml exec -T -w /module php sh tests/integration/build-artifact.sh
 docker compose -f tests/integration/docker/compose.yaml exec -T -w /module php php tests/integration/test-artifact.php
 docker compose -f tests/integration/docker/compose.yaml exec -T php sh /module/tests/integration/docker/install-artifact.sh
-docker compose -f tests/integration/docker/compose.yaml exec -T -w /module -e BASICRUM_RELEASE_TAG=0.1.2 php sh tests/integration/release-gate.sh
+docker compose -f tests/integration/docker/compose.yaml exec -T -w /module -e BASICRUM_RELEASE_TAG=0.1.3 php sh tests/integration/release-gate.sh
 docker compose -f tests/integration/docker/compose.yaml down
 ```
 
@@ -153,6 +153,11 @@ Missing, unexpected or stale scripts fail; the primary storefront test requires
 both the consent wrapper and the real Boomerang response. Server-side source
 identity alone can no longer pass while stale deployed static content is served.
 Script merging or rewriting is not supported by this exact-byte baseline.
+
+The Admin test compresses the same minified Boomerang bundle with gzip level 6
+and checks the visible Boomerang Version field. The displayed KB figure rounds
+to the nearest 1,024 bytes. When upgrading the bundle, update the size in
+`Block/Adminhtml/System/Config/BoomerangVersion.php` if the rounded value changes.
 
 An additional test establishes two independent anonymous browser contexts. The
 first visitor grants consent and receives a measurement cookie, then requests a
@@ -298,11 +303,11 @@ fixture is not evidence of end-to-end verification for that page.
 
 ## Required pre-release native gate
 
-The release candidate is `0.1.2`, and the guarded release script accepts only
-`0.1.2` (with an optional `v` tag prefix). Published versions, including `0.1.1`
-and the withdrawn `0.1.0`, must not be reused. Packagist permanently locks a stable
-version's source and distribution references, even after a maintainer deletes
-the version; see its [version immutability policy](https://packagist.org/about/version-immutability).
+The release candidate is `0.1.3`, and the guarded release script accepts only
+`0.1.3` (with an optional `v` tag prefix). Published versions, including `0.1.2`,
+`0.1.1`, and the withdrawn `0.1.0`, must not be reused. Packagist permanently locks
+a stable version's source and distribution references, even after a maintainer
+deletes the version. See its [version immutability policy](https://packagist.org/about/version-immutability).
 Change the explicit gate policy, regression tests, and CI invocation together
 when preparing another release. Do not bypass the gate or add a Composer
 `version` field.
@@ -312,7 +317,7 @@ following against the pinned disposable Magento baseline:
 
 ```sh
 BASICRUM_DISPOSABLE_MAGENTO=1 \
-BASICRUM_RELEASE_TAG=0.1.2 \
+BASICRUM_RELEASE_TAG=0.1.3 \
 MAGENTO_ROOT=/absolute/path/to/disposable-magento \
 MAGENTO_STOREFRONT_URL=https://magento.test/ \
 MAGENTO_ADMIN_URL=https://magento.test/admin/ \

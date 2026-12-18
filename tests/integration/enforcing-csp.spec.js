@@ -32,7 +32,7 @@ async function openEnforcingPage(page) {
   // Text locators exclude script content; browsers also hide the nonce attribute.
   // Inspect the actual DOM text and nonce property without modifying the script.
   const nonces = await page.locator("script:not([src])").evaluateAll(scripts => scripts
-    .filter(script => script.textContent.includes("w.basicRumBoomerangConfig ="))
+    .filter(script => script.textContent.includes("w.basicrumBoomerangConfig ="))
     .map(script => script.nonce));
   expect(nonces).toHaveLength(1);
   const [nonce] = nonces;
@@ -62,9 +62,10 @@ test("native enforcing CSP permits first-party scripts and consent-gated beacons
     expect(beacons).toHaveLength(before);
     expect((await context.cookies()).filter(cookie => ["RT", "BA"].includes(cookie.name))).toEqual([]);
     expect(await page.evaluate(() => window.BOOMR.version)).toBeUndefined();
-    expect(await page.evaluate(() => window.basicRumBoomerangConfig.beacon_url)).toBe(beaconUrl);
+    expect(await page.evaluate(() => window.BOOMR.requireBodyForIframe)).toBe(true);
+    expect(await page.evaluate(() => window.basicrumBoomerangConfig.beacon_url)).toBe(beaconUrl);
 
-    const loader = page.locator('script[src*="Basicrum_Analytics/js/loaders/consent-boomerang-loader-v1-15.min.js"]');
+    const loader = page.locator('script[src*="Basicrum_Analytics/js/loaders/consent-boomerang-loader-v1-16.min.js"]');
     await expect(loader).toHaveCount(1);
     expect(new URL(await loader.getAttribute("src"), page.url()).origin).toBe(new URL(storefrontUrl).origin);
     await page.evaluate(() => {
@@ -74,16 +75,17 @@ test("native enforcing CSP permits first-party scripts and consent-gated beacons
     await expect.poll(() => beacons.length).toBeGreaterThan(before);
     expect(bundles).toHaveLength(visit + 1);
     expect(new URL(bundles[visit]).origin).toBe(new URL(storefrontUrl).origin);
-    expect(await page.evaluate(() => window.BOOMR.version)).toBe("1.815.60");
+    expect(await page.evaluate(() => window.BOOMR.version)).toBe("1.850.60+basicrum.3");
     const parameters = requestParameters(beacons[before]);
     expect(parameters.get("p_gen")).toBe("mage2");
     expect(parameters.get("p_type")).toBe("unmapped_basicrumcsptest_index_index");
     expect(parameters.get("brum_site_id")).toBe(siteId);
     expect(await assetEvidence()).toEqual(expect.arrayContaining([
-      "js/loaders/consent-boomerang-loader-v1-15.min.js",
-      "js/boomr/boomerang-1.815.60.cutting-edge.min.js"
+      "js/loaders/consent-boomerang-loader-v1-16.min.js",
+      "js/boomr/boomerang-1.850.60.cutting-edge.basicrum.3.min.js"
     ]));
     await page.evaluate(() => window.OPT_OUT_BASICRUM_LOADER_WRAPPER());
+    expect(await page.evaluate(() => window.basicrumBoomerangConfig)).toBeNull();
     expect((await context.cookies()).filter(cookie => ["RT", "BA"].includes(cookie.name))).toEqual([]);
     expect(await page.evaluate(() => window.__basicrumCspViolations)).toEqual([]);
     expect(errors).toEqual([]);

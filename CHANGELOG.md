@@ -2,7 +2,25 @@
 
 Notable changes to Basicrum Analytics are recorded here.
 
-## [Unreleased]
+## [0.1.3] - Unreleased
+
+### Added
+
+- Show a short release summary and a link to the full changelog beneath the
+  Basicrum logo in Admin General Settings.
+
+### Changed
+
+- Upgrade Boomerang to [1.850.60+basicrum.3](https://github.com/basicrum/boomerang/releases/tag/1.850.60%2Bbasicrum.3).
+  This improves cookie domain detection and INP processing times, applies cookie
+  settings from the first write, and keeps the initializer configuration local.
+  The storefront now sets `window.basicrumBoomerangConfig` before loading the
+  bundle and clears it if consent is withdrawn after loading starts.
+- Update the immediate and consent loaders to Boomerang snippet v16. The snippet
+  supports a configurable preload timeout and identifies the fallback iframe
+  as `boomr-if`.
+- Require the fallback iframe to load inside `<body>` even when a script
+  optimizer moves the loader into `<head>`.
 
 ## [0.1.2] - 2026-11-12
 

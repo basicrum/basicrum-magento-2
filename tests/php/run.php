@@ -415,15 +415,18 @@ $tests['disposable integration guard accepts an enabled canonical module'] = fun
     basicrum_assert_not_contains('configuration mutation', $missingRunner['stderr'], 'no mutation without the runner');
 };
 
-$tests['native release gate accepts only the new 0.1.2 tag identity'] = function () use ($runReleaseGateGuard): void {
-    foreach (['', '0.0.2', '0.1.0', 'v0.1.0', '0.1.1', 'v0.1.1', '0.1.3', '0.1.2-rc1', 'not-a-version'] as $tag) {
+$tests['native release gate accepts only the new 0.1.3 tag identity'] = function () use ($runReleaseGateGuard): void {
+    $rejectedTags = [
+        '', '0.0.2', '0.1.0', 'v0.1.0', '0.1.1', 'v0.1.1', '0.1.2', 'v0.1.2', '0.1.4', '0.1.3-rc1', 'not-a-version',
+    ];
+    foreach ($rejectedTags as $tag) {
         $rejected = $runReleaseGateGuard($tag);
         basicrum_assert_same(1, $rejected['status'], 'unsupported release tag must fail: ' . $tag);
-        basicrum_assert_contains('must be 0.1.2 (or v0.1.2)', $rejected['stderr'], 'actionable tag error');
+        basicrum_assert_contains('must be 0.1.3 (or v0.1.3)', $rejected['stderr'], 'actionable tag error');
         basicrum_assert_not_contains('MAGENTO_ROOT', $rejected['stderr'], 'tag fails before native work');
     }
 
-    foreach (['0.1.2', 'v0.1.2'] as $tag) {
+    foreach (['0.1.3', 'v0.1.3'] as $tag) {
         $accepted = $runReleaseGateGuard($tag);
         basicrum_assert_same(1, $accepted['status'], 'missing Magento root must still fail closed');
         basicrum_assert_contains('MAGENTO_ROOT must point', $accepted['stderr'], $tag . ' passes the tag guard');
@@ -476,15 +479,15 @@ SH);
             'MAGENTO_ADMIN_USERNAME' => 'synthetic',
             'MAGENTO_ADMIN_PASSWORD' => 'synthetic',
         ];
-        $artifactMismatch = $runReleaseGateGuard('0.1.2', $environment + ['BASICRUM_FAKE_ARTIFACT_MISMATCH' => '1']);
+        $artifactMismatch = $runReleaseGateGuard('0.1.3', $environment + ['BASICRUM_FAKE_ARTIFACT_MISMATCH' => '1']);
         basicrum_assert_same(67, $artifactMismatch['status'], 'artifact mismatch propagates');
         basicrum_assert_not_contains('unexpected Magento mutation', $artifactMismatch['stderr'], 'no mutation on artifact mismatch');
-        $mismatched = $runReleaseGateGuard('0.1.2', $environment + ['BASICRUM_FAKE_SOURCE_MISMATCH' => '1']);
+        $mismatched = $runReleaseGateGuard('0.1.3', $environment + ['BASICRUM_FAKE_SOURCE_MISMATCH' => '1']);
         basicrum_assert_same(68, $mismatched['status'], 'installed candidate mismatch propagates');
         basicrum_assert_contains('installed candidate mismatch', $mismatched['stderr'], 'installed identity was checked');
         basicrum_assert_not_contains('baseline rejected', $mismatched['stderr'], 'identity fails before native baseline bootstrap');
         basicrum_assert_not_contains('unexpected Magento mutation', $mismatched['stderr'], 'no mutation on identity mismatch');
-        $result = $runReleaseGateGuard('0.1.2', $environment);
+        $result = $runReleaseGateGuard('0.1.3', $environment);
         basicrum_assert_same(69, $result['status'], 'baseline failure propagates');
         basicrum_assert_contains('check-baseline.php', $result['stderr'], 'baseline check was executed');
         basicrum_assert_not_contains('unexpected Magento mutation', $result['stderr'], 'no native mutation ran');
@@ -847,6 +850,7 @@ $tests['system fields preserve default website and store inheritance'] = functio
         (string) $getField($xml, 'general', 'brum_site_id')->backend_model,
         'Site ID save validator'
     );
+    basicrum_assert_same([], $xml->xpath('//field[@id="release_notes"]'), 'release notes stay out of system.xml');
     foreach (['monitoring_status' => 'Status', 'boomerang_version' => 'BoomerangVersion'] as $id => $renderer) {
         basicrum_assert_same(
             'Basicrum\\Analytics\\Block\\Adminhtml\\System\\Config\\' . $renderer,
@@ -888,7 +892,13 @@ $tests['template renders safely and selects consent or immediate loader'] = func
     ];
     $consent = $render($base);
     basicrum_assert_contains('Basicrum_Analytics/js/', $consent, 'canonical static asset module identifier');
-    basicrum_assert_contains('consent-boomerang-loader-v1-15.min.js', $consent, 'consent loader');
+    basicrum_assert_contains(
+        'Basicrum_Analytics/js/boomr/boomerang-1.850.60.cutting-edge.basicrum.3.min.js',
+        $consent,
+        'versioned Boomerang release asset'
+    );
+    basicrum_assert_contains('consent-boomerang-loader-v1-16.min.js', $consent, 'consent loader');
+    basicrum_assert_contains('b.requireBodyForIframe = true;', $consent, 'consent iframe requires the body');
     basicrum_assert_contains('brum_site_id', $consent, 'Site ID variable');
     basicrum_assert_contains('p_gen', $consent, 'generator variable');
     basicrum_assert_contains('mage2', $consent, 'Magento generator value');
@@ -900,8 +910,9 @@ $tests['template renders safely and selects consent or immediate loader'] = func
 
     $base[basicrum_test_key($default, 0, Config::XML_PATH_CONSENT_ENABLED)] = '0';
     $immediate = $render($base);
-    basicrum_assert_contains('boomerang-loader-v15.min.js', $immediate, 'immediate loader');
-    basicrum_assert_not_contains('consent-boomerang-loader-v1-15.min.js', $immediate, 'no consent loader');
+    basicrum_assert_contains('boomerang-loader-v16.min.js', $immediate, 'immediate loader');
+    basicrum_assert_contains('b.requireBodyForIframe = true;', $immediate, 'immediate iframe requires the body');
+    basicrum_assert_not_contains('consent-boomerang-loader-v1-16.min.js', $immediate, 'no consent loader');
 };
 
 $tests['page type detector matches the exact Magento 1 labels on native Magento 2 actions'] = function (): void {
@@ -1049,9 +1060,9 @@ $tests['CSP collector follows the effective runtime gate and emits origin-only f
 };
 
 $tests['reviewed Boomerang artifact and notices are pinned'] = function () use ($root): void {
-    $artifact = $root . '/view/frontend/web/js/boomr/boomerang-1.815.60.cutting-edge.min.js';
+    $artifact = $root . '/view/frontend/web/js/boomr/boomerang-1.850.60.cutting-edge.basicrum.3.min.js';
     basicrum_assert_same(
-        '90e8a1c85949b10d43e441efc3f0545f95e4384e26ee3042344a8b2b4110589c',
+        'dbe72ee634630302d65c55375bf2b5faf1c3e65e26cd4c5e23f1efeb1f2067bb',
         hash_file('sha256', $artifact),
         'Boomerang checksum'
     );
