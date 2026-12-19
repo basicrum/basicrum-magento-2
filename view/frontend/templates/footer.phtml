@@ -64,7 +64,7 @@ if ($config['wait_after_onload'] && $config['delay_ms'] > 0) {
             b.subscribe("page_ready", function() {
                 this.timer = w.setTimeout(function() {
                     this.timer = null;
-                    if (w.basicRumConsentWithdrawn) {
+                    if (w.basicrumConsentWithdrawn) {
                         return;
                     }
                     this.complete = true;
