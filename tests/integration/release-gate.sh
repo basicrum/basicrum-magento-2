@@ -6,8 +6,8 @@ if [ "${BASICRUM_DISPOSABLE_MAGENTO:-}" != "1" ]; then
     exit 1
 fi
 
-if [ "${BASICRUM_RELEASE_TAG:-}" != "0.1.3" ] && [ "${BASICRUM_RELEASE_TAG:-}" != "v0.1.3" ]; then
-    echo "BASICRUM_RELEASE_TAG must be 0.1.3 (or v0.1.3). Published versions, including withdrawn 0.1.0, must not be reused." >&2
+if [ "${BASICRUM_RELEASE_TAG:-}" != "0.1.4" ] && [ "${BASICRUM_RELEASE_TAG:-}" != "v0.1.4" ]; then
+    echo "BASICRUM_RELEASE_TAG must be 0.1.4 (or v0.1.4). Published versions, including withdrawn 0.1.0, must not be reused." >&2
     exit 1
 fi
 
