@@ -29,15 +29,15 @@ Back up your application and database, and test on staging first. For production
 use your normal deployment process; enable maintenance mode for an in-place
 installation and disable it only after successful deployment and verification.
 
-Install Basicrum Analytics 0.1.3 with the
+Install Basicrum Analytics 0.1.4 with the
 [`basicrum/basicrum-magento-2`](https://packagist.org/packages/basicrum/basicrum-magento-2)
 Composer package.
 
 ```sh
-composer require 'basicrum/basicrum-magento-2:^0.1.3'
+composer require 'basicrum/basicrum-magento-2:^0.1.4'
 ```
 
-The constraint selects `0.1.3` or a newer `0.1.x` release.
+The constraint selects `0.1.4` or a newer `0.1.x` release.
 
 Alternatively, for a manual source installation, place this module at the exact
 path below. The casing is required on case-sensitive filesystems:
