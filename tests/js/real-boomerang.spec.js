@@ -211,7 +211,7 @@ for (const consentLoader of consentLoaders) {
   test.describe(`real Boomerang consent lifecycle: ${consentLoader}`, () => {
     test("withdrawal while waiting for the body cancels iframe loading", async ({ page }) => {
       const gate = await prepareRealPage(page, { beforeBody: loaderBeforeBody(consentLoader, true) });
-      expect(await page.evaluate(() => window.basicRumConsentWithdrawn)).toBe(true);
+      expect(await page.evaluate(() => window.basicrumConsentWithdrawn)).toBe(true);
       await expect(page.locator("iframe")).toHaveCount(0);
       expect(gate.boomerangRequests()).toBe(0);
       expect(gate.beaconRequests()).toBe(0);

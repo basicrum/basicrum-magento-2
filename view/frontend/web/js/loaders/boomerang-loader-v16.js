@@ -84,7 +84,7 @@
         // A script optimizer may have moved the loader into the head before the body exists.
         if (window.BOOMR.requireBodyForIframe && !doc.body) {
             doc.addEventListener("DOMContentLoaded", function() {
-                if (doc.body && !window.basicRumConsentWithdrawn) {
+                if (doc.body && !window.basicrumConsentWithdrawn) {
                     iframeLoader(wasFallback);
                 }
             }, { once: true });

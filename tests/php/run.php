@@ -904,6 +904,7 @@ $tests['template renders safely and selects consent or immediate loader'] = func
     basicrum_assert_contains('mage2', $consent, 'Magento generator value');
     basicrum_assert_contains('strip_query_string', $consent, 'query config');
     basicrum_assert_contains('this.timer', $consent, 'cancellable wait timer');
+    basicrum_assert_contains('w.basicrumConsentWithdrawn', $consent, 'delayed beacon checks consent withdrawal');
     basicrum_assert_contains('500', $consent, 'configured wait');
     basicrum_assert_contains('\\u003C/script\\u003E', $consent, 'JSON-safe page type');
     basicrum_assert_not_contains('home</script><script>', $consent, 'unsafe page type');
