@@ -2,7 +2,7 @@
 
 Notable changes to Basicrum Analytics are recorded here.
 
-## [0.1.4] - 2026-12-19
+## [0.1.4] - 2026-12-20
 
 ### Changed
 
