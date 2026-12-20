@@ -2,6 +2,17 @@
 
 Notable changes to Basicrum Analytics are recorded here.
 
+## [0.1.4] - 2026-12-20
+
+### Changed
+
+- Both Magento loaders and the delayed beacon check now use
+  `window.basicrumConsentWithdrawn` to match the Basicrum WordPress plugin.
+  The public opt-in and opt-out callbacks are unchanged.
+
+When upgrading, deploy the storefront template and JavaScript together and
+clear cached pages so both use the same flag.
+
 ## [0.1.3] - 2026-12-18
 
 ### Added

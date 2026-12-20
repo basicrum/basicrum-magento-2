@@ -1,6 +1,6 @@
 {
   "name": "basicrum-magento-2-tests",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "private": true,
   "description": "Automated verification for the Basicrum Magento 2 module",
   "engines": {
